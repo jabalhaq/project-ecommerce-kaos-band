@@ -38,10 +38,8 @@ async function NewProductForm() {
       <div>
         <label className="block text-sm font-mono uppercase text-[#F4EBD9]/60 mb-1">Origin Type</label>
         <select name="origin_type" className="w-full bg-[#121212] border border-[#F4EBD9]/20 text-[#F4EBD9] p-2.5 focus:border-[#D97706] outline-none">
-          <option value="Official">Official</option>
-          <option value="Bootleg">Bootleg</option>
-          <option value="Vintage Reprint">Vintage Reprint</option>
-          <option value="Custom">Custom</option>
+          <option value="IN_HOUSE">In-House</option>
+          <option value="IMPORT">Import</option>
         </select>
       </div>
       {/* Category & Genre */}

@@ -6,12 +6,17 @@ import type { Database } from '@/types/database';
  * Updates the Supabase auth session inside Next.js middleware.
  * Call this from your root `src/middleware.ts` to keep tokens refreshed.
  */
+function sanitizeUrl(url?: string) {
+  if (!url) return '';
+  return url.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    sanitizeUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) || 'https://placeholder.supabase.co',
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder',
     {
       cookies: {
         getAll() {

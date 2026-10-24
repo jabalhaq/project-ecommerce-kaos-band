@@ -14,19 +14,31 @@ export async function getProducts({ genre, origin, search, page = 1, limit = 20 
 }) {
   try {
     const supabase = await createClient();
-    let query = supabase.from('products').select(`*, category:categories(*), genre:genres(*), product_variants(*), product_images(*)`);
+    let query = supabase.from('products').select(
+      `*, category:categories(*), genre:genres(*), product_variants(*), product_images(*)`,
+      { count: 'exact' }
+    );
 
-    if (genre) query = query.eq('genre.slug', genre);
-    if (origin) query = query.eq('origin_type', origin);
+    if (genre) {
+      const normalizedGenre = genre.toLowerCase().trim();
+      query = query.ilike('genre.slug', normalizedGenre);
+    }
+    if (origin) {
+      const normalizedOrigin = origin.toUpperCase().trim();
+      if (normalizedOrigin === 'IMPORT' || normalizedOrigin === 'IN_HOUSE') {
+        query = query.eq('origin_type', normalizedOrigin);
+      }
+    }
     if (search) query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%`);
 
     const from = (page - 1) * limit;
-   const { data, error, count } = await (query as any).range(from, from + limit - 1);
+    const { data, error, count } = await (query as any).range(from, from + limit - 1);
     if (error) throw error;
-    return { data: data as ProductWithRelations[], total: count };
+    return { data: (data as ProductWithRelations[]) ?? [], total: count ?? 0 };
   } catch (e: any) {
-    console.error('getProducts error:', e);
-    return { error: e.message };
+    const errorMsg = e?.message || (typeof e === 'object' ? JSON.stringify(e) : String(e));
+    console.error('getProducts error:', errorMsg);
+    return { data: [], total: 0, error: errorMsg };
   }
 }
 
@@ -41,8 +53,9 @@ export async function getProductBySlug(slug: string) {
     if (error) throw error;
     return { product: data as ProductWithRelations };
   } catch (e: any) {
-    console.error('getProductBySlug error:', e);
-    return { error: e.message };
+    const errorMsg = e?.message || (typeof e === 'object' ? JSON.stringify(e) : String(e));
+    console.error('getProductBySlug error:', errorMsg);
+    return { error: errorMsg };
   }
 }
 
@@ -53,8 +66,9 @@ export async function getCategories() {
     if (error) throw error;
     return { categories: data as CategoryRow[] };
   } catch (e: any) {
-    console.error('getCategories error:', e);
-    return { error: e.message };
+    const errorMsg = e?.message || (typeof e === 'object' ? JSON.stringify(e) : String(e));
+    console.error('getCategories error:', errorMsg);
+    return { error: errorMsg };
   }
 }
 
@@ -65,7 +79,8 @@ export async function getGenres() {
     if (error) throw error;
     return { genres: data as GenreRow[] };
   } catch (e: any) {
-    console.error('getGenres error:', e);
-    return { error: e.message };
+    const errorMsg = e?.message || (typeof e === 'object' ? JSON.stringify(e) : String(e));
+    console.error('getGenres error:', errorMsg);
+    return { error: errorMsg };
   }
 }

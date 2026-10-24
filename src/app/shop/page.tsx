@@ -38,8 +38,16 @@ export default async function ShopPage({
   const total = result?.total ?? 0;
   const totalPages = Math.ceil(total / limit);
 
-  const genres = ['Metal', 'Punk', 'Grunge', 'Classic Rock'];
-  const origins = ['Official', 'Bootleg', 'Vintage Reprint', 'Custom'];
+  const genres = [
+    { label: 'Metal', slug: 'metal' },
+    { label: 'Punk', slug: 'punk' },
+    { label: 'Grunge', slug: 'grunge' },
+    { label: 'Classic Rock', slug: 'classic-rock' },
+  ];
+  const origins: { label: string; value: 'IMPORT' | 'IN_HOUSE' }[] = [
+    { label: 'Import', value: 'IMPORT' },
+    { label: 'In-House', value: 'IN_HOUSE' },
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">
@@ -84,15 +92,18 @@ export default async function ShopPage({
               >
                 All Genres
               </Link>
-              {genres.map((g) => (
-                <Link
-                  key={g}
-                  href={`/shop?genre=${encodeURIComponent(g)}${params?.origin ? `&origin=${params.origin}` : ''}`}
-                  className={`block text-sm py-1 px-2 ${params?.genre === g ? 'text-[#D97706] font-bold bg-[#D97706]/10' : 'text-[#F4EBD9]/70 hover:text-[#F4EBD9]'}`}
-                >
-                  {g}
-                </Link>
-              ))}
+              {genres.map((g) => {
+                const isActive = params?.genre?.toLowerCase() === g.slug || params?.genre?.toLowerCase() === g.label.toLowerCase();
+                return (
+                  <Link
+                    key={g.slug}
+                    href={`/shop?genre=${encodeURIComponent(g.slug)}${params?.origin ? `&origin=${params.origin}` : ''}`}
+                    className={`block text-sm py-1 px-2 ${isActive ? 'text-[#D97706] font-bold bg-[#D97706]/10' : 'text-[#F4EBD9]/70 hover:text-[#F4EBD9]'}`}
+                  >
+                    {g.label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
@@ -106,15 +117,18 @@ export default async function ShopPage({
               >
                 All Origins
               </Link>
-              {origins.map((o) => (
-                <Link
-                  key={o}
-                  href={`/shop?origin=${encodeURIComponent(o)}${params?.genre ? `&genre=${params.genre}` : ''}`}
-                  className={`block text-sm py-1 px-2 ${params?.origin === o ? 'text-[#D97706] font-bold bg-[#D97706]/10' : 'text-[#F4EBD9]/70 hover:text-[#F4EBD9]'}`}
-                >
-                  {o}
-                </Link>
-              ))}
+              {origins.map((o) => {
+                const isActive = params?.origin?.toUpperCase() === o.value;
+                return (
+                  <Link
+                    key={o.value}
+                    href={`/shop?origin=${encodeURIComponent(o.value)}${params?.genre ? `&genre=${params.genre}` : ''}`}
+                    className={`block text-sm py-1 px-2 ${isActive ? 'text-[#D97706] font-bold bg-[#D97706]/10' : 'text-[#F4EBD9]/70 hover:text-[#F4EBD9]'}`}
+                  >
+                    {o.label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
