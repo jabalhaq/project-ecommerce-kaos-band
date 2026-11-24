@@ -91,3 +91,50 @@ h1, h2, h3, h4, h5, h6 {
   background-size: 24px 24px;
 }
 
+/* ── Kalcer Amber Highlight & Underline Animation ── */
+.kalcer-highlight,
+.nav-kalcer-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.3s ease;
+}
+
+.kalcer-highlight::after,
+.nav-kalcer-link::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #d97706;
+  box-shadow: 0 0 8px #d97706, 0 0 16px rgba(217, 119, 6, 0.6);
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.kalcer-highlight:hover,
+.nav-kalcer-link:hover {
+  color: #d97706 !important;
+  text-shadow: 0 0 12px rgba(217, 119, 6, 0.6);
+}
+
+.kalcer-highlight:hover::after,
+.nav-kalcer-link:hover::after {
+  width: 100%;
+}
+
+/* Subtle background pill highlight option */
+.kalcer-pill-highlight {
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kalcer-pill-highlight:hover {
+  color: #d97706 !important;
+  background-color: rgba(217, 119, 6, 0.12);
+  box-shadow: 0 0 16px rgba(217, 119, 6, 0.2);
+}
+
+

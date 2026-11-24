@@ -28,7 +28,7 @@ export default function ManifestoKalcer() {
           <div className="flex items-center gap-3">
             <Disc3 className="w-5 h-5 text-[#D97706] animate-spin-slow" />
             <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#D97706]">
-              THE VINYL CRATE CODE // MANIFESTO
+              SALAH SKENA CODE // MANIFESTO
             </span>
           </div>
           <span className="font-mono text-xs text-[#F4EBD9]/40 tracking-widest hidden sm:inline">
@@ -93,7 +93,7 @@ export default function ManifestoKalcer() {
               <span>Midnight Drop Frequency</span>
             </div>
             <h4 className="text-xl font-black text-[#F4EBD9] mb-1">
-              Join The Underground Crate Society
+              Join The Salah Skena Underground Society
             </h4>
             <p className="text-xs text-[#F4EBD9]/65">
               Receive early-bird access to holy grail deadstock tees and limited-edition 1st press vinyl before public restocks.

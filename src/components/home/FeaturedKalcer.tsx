@@ -192,7 +192,7 @@ export default function FeaturedKalcer({ products }: FeaturedKalcerProps) {
                       </span>
                     </div>
 
-                    <span className="text-xs font-mono tracking-wider uppercase text-[#F4EBD9]/70 group-hover:text-[#D97706] transition-colors flex items-center gap-1">
+                    <span className="text-xs font-mono tracking-wider uppercase text-[#F4EBD9]/70 group-hover:text-[#D97706] kalcer-highlight transition-colors flex items-center gap-1">
                       <span>Dig In</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </span>

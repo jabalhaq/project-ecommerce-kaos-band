@@ -18,7 +18,7 @@ interface AddToCartButtonProps {
 }
 
 export default function AddToCartButton({ product, inventory }: AddToCartButtonProps) {
-  const stockItems = inventory || product.variants || [];
+  const stockItems = inventory || product.variants || (product as any).product_variants || [];
   const [selectedSize, setSelectedSize] = useState<string>(stockItems[0]?.size || 'L');
   const [quantity, setQuantity] = useState<number>(1);
   const [added, setAdded] = useState(false);
@@ -32,7 +32,7 @@ export default function AddToCartButton({ product, inventory }: AddToCartButtonP
   const handleAddToCart = () => {
     addItem({
       productId: product.id,
-      variantId: selectedVariant?.id || `${product.id}-${selectedSize}`,
+      variantId: selectedVariant?.id || product.id,
       title,
       size: selectedSize,
       price: product.base_price,

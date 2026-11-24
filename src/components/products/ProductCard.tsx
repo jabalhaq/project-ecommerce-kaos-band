@@ -33,11 +33,12 @@ export default function ProductCard({ product }: ProductCardProps) {
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    // Default to first inventory variant or fallback dummy variant
-    const variant = product.inventory?.[0];
+    // Default to first available variant with stock
+    const variants = (product as any).product_variants || product.inventory || [];
+    const variant = variants.find((v: any) => (v.stock_quantity ?? 1) > 0) || variants[0];
     addItem({
       productId: product.id,
-      variantId: variant?.id || `${product.id}-default`,
+      variantId: variant?.id || product.id,
       title,
       size: variant?.size || 'L',
       price: product.base_price,

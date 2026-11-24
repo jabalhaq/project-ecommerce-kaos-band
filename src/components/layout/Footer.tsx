@@ -6,9 +6,9 @@ export const Footer = () => {
     <footer className="bg-[#121212] text-[#F4EBD9] border-t border-zinc-800 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
-          <h3 className="text-xl font-bold font-serif mb-4 text-[#D97706]">THE VINYL CRATE</h3>
+          <h3 className="text-xl font-bold font-serif mb-4 text-[#D97706]">SALAH SKENA</h3>
           <p className="text-sm text-zinc-400">
-            The Vinyl Crate Experience — Bringing the analog soul back to band merchandise. Authentic, timeless, and curated.
+            Salah Skena Experience — Bringing the analog soul back to band merchandise. Authentic, timeless, and curated.
           </p>
         </div>
         <div>
@@ -38,7 +38,7 @@ export const Footer = () => {
         </div>
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-zinc-800 text-center text-xs text-zinc-500">
-        <p>&copy; 2026 The Vinyl Crate. All rights reserved.</p>
+        <p>&copy; 2026 SALAH SKENA. All rights reserved.</p>
       </div>
     </footer>
   );

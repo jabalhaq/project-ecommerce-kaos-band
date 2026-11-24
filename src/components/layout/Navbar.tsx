@@ -28,7 +28,7 @@ export const Navbar = ({ onCartOpen, onAuthOpen }: NavbarProps) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
         {/* Logo */}
         <Link href="/" className="text-xl md:text-2xl font-bold tracking-widest" style={{ fontFamily: "'Playfair Display', serif" }}>
-          THE VINYL CRATE
+          SALAH SKENA
         </Link>
 
         {/* Desktop Nav */}

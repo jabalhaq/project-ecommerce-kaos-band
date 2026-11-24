@@ -3,6 +3,8 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { isAdminUser } from '@/lib/auth-roles';
 import type { OrderStatus, OrderWithItems } from '@/types/database';
 
 // ── Get all orders for the logged-in user ────────────────────────────────────
@@ -51,14 +53,26 @@ export async function getOrderById(orderId: string) {
       .single();
     if (error) throw error;
 
-    // Enforce ownership unless admin (RLS will block it, but double-check)
+    // Enforce ownership unless admin
     if (data.user_id !== user.id) {
-      const { data: profile } = await (supabase
-        .from('profiles') as any)
-        .select('role')
-        .eq('id', user.id)
-        .single();
-      if (profile?.role !== 'admin') throw new Error('Forbidden');
+      const adminClient = createAdminClient();
+      let profile: any = null;
+      try {
+        const { data: prof } = await (adminClient
+          .from('profiles') as any)
+          .select('role')
+          .eq('id', user.id)
+          .single();
+        profile = prof;
+      } catch {}
+
+      const isAdmin = isAdminUser({
+        role: profile?.role,
+        email: user.email,
+        app_metadata: (user as any)?.app_metadata,
+      });
+
+      if (!isAdmin) throw new Error('Forbidden');
     }
 
     return { order: data as OrderWithItems };
@@ -81,14 +95,26 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus) {
     } = await supabase.auth.getUser();
     if (authErr || !user) throw new Error('Not authenticated');
 
-    const { data: profile } = await (supabase
-      .from('profiles') as any)
-      .select('role')
-      .eq('id', user.id)
-      .single();
-    if (profile?.role !== 'admin') throw new Error('Forbidden: admins only');
+    const adminClient = createAdminClient();
+    let profile: any = null;
+    try {
+      const { data: prof } = await (adminClient
+        .from('profiles') as any)
+        .select('role')
+        .eq('id', user.id)
+        .single();
+      profile = prof;
+    } catch {}
 
-    const { data, error } = await (supabase
+    const isAdmin = isAdminUser({
+      role: profile?.role,
+      email: user.email,
+      app_metadata: (user as any)?.app_metadata,
+    });
+
+    if (!isAdmin) throw new Error('Forbidden: admins only');
+
+    const { data, error } = await (adminClient
       .from('orders') as any)
       .update({ status })
       .eq('id', orderId)

@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Disc, Mail, Globe, Share2, MessageSquare } from 'lucide-react';
+import SalahSkenaLogo from '@/components/ui/SalahSkenaLogo';
 
 export default function Footer() {
   return (
@@ -9,15 +10,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           {/* Brand Col */}
           <div className="space-y-4 md:col-span-1">
-            <div className="flex items-center gap-2">
-              <Disc className="h-6 w-6 text-[#D97706]" />
-              <span
-                className="text-lg font-black tracking-wider text-[#F4EBD9]"
-                style={{ fontFamily: 'Playfair Display, serif' }}
-              >
-                THE VINYL CRATE
-              </span>
-            </div>
+            <SalahSkenaLogo size="md" showSubtitle={true} />
             <p className="text-xs text-[#F4EBD9]/60 leading-relaxed font-sans">
               Curated band merch for true collectors. Authentic vintage-styled merchandise from metal, punk, grunge, and classic rock legends.
             </p>
@@ -28,22 +21,22 @@ export default function Footer() {
             <h4 className="text-xs font-mono uppercase tracking-widest text-[#D97706]">Explore</h4>
             <ul className="space-y-2 text-sm text-[#F4EBD9]/80 font-sans">
               <li>
-                <Link href="/shop" className="hover:text-[#D97706] transition-colors">
+                <Link href="/shop" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   All Products
                 </Link>
               </li>
               <li>
-                <Link href="/shop?origin=IMPORT" className="hover:text-[#D97706] transition-colors">
+                <Link href="/shop?origin=IMPORT" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   Import Editions
                 </Link>
               </li>
               <li>
-                <Link href="/shop?origin=IN_HOUSE" className="hover:text-[#D97706] transition-colors">
+                <Link href="/shop?origin=IN_HOUSE" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   In-House Custom
                 </Link>
               </li>
               <li>
-                <Link href="/shop?genre=Metal" className="hover:text-[#D97706] transition-colors">
+                <Link href="/shop?genre=Metal" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   Metal & Grunge
                 </Link>
               </li>
@@ -55,22 +48,22 @@ export default function Footer() {
             <h4 className="text-xs font-mono uppercase tracking-widest text-[#D97706]">Support</h4>
             <ul className="space-y-2 text-sm text-[#F4EBD9]/80 font-sans">
               <li>
-                <Link href="/account" className="hover:text-[#D97706] transition-colors">
+                <Link href="/account" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   Order Status
                 </Link>
               </li>
               <li>
-                <Link href="/shipping" className="hover:text-[#D97706] transition-colors">
+                <Link href="/shipping" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   Shipping & Returns
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-[#D97706] transition-colors">
+                <Link href="/faq" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   FAQ & Sizing
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[#D97706] transition-colors">
+                <Link href="/contact" className="kalcer-highlight hover:text-[#D97706] transition-colors">
                   Contact Archive
                 </Link>
               </li>
@@ -110,7 +103,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-[#F4EBD9]/10 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#F4EBD9]/50">
-          <p>&copy; 2026 The Vinyl Crate. All rights reserved.</p>
+          <p>&copy; 2026 SALAH SKENA. All rights reserved.</p>
           <div className="flex space-x-6 mt-4 sm:mt-0">
             <Link href="/privacy" className="hover:text-[#F4EBD9]">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-[#F4EBD9]">Terms of Service</Link>

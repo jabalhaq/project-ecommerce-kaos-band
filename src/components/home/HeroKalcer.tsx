@@ -3,12 +3,69 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Disc3, Volume2, VolumeX, Sparkles, ArrowUpRight, Flame, Layers } from 'lucide-react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import {
+  Volume2,
+  VolumeX,
+  Sparkles,
+  ArrowUpRight,
+  Flame,
+} from 'lucide-react';
+
+const VAULT_ITEMS = [
+  {
+    id: 'ravens',
+    label: '01 // TEE',
+    shortName: "Midnight Ravens '94",
+    title: "Midnight Ravens '94 World Tour Heavyweight Tee",
+    spec: '240 GSM HEAVY COTTON // ACID WASH',
+    catNo: 'ARC-TEE-01',
+    edition: 'TOUR EDITION DEADSTOCK',
+    price: 'Rp 385.000',
+    slug: 'midnight-ravens-world-tour-94-tee',
+    image: '/images/merch/midnight-ravens-tee.jpg',
+    tag: 'IMPORT VINTAGE',
+    origin: 'IMPORT',
+    rpm: 'ARCHIVE GRADE // SINGLE STITCH',
+  },
+  {
+    id: 'vinyl',
+    label: '02 // WAX',
+    shortName: 'Black Velvet 180g',
+    title: 'Black Velvet Revolution: The Nocturnal Hours',
+    spec: '180G VIRGIN WAX // DOUBLE GATEFOLD',
+    catNo: 'ARC-WAX-02',
+    edition: '1ST MASTER PRESSING',
+    price: 'Rp 495.000',
+    slug: 'black-velvet-revolution-first-pressing-vinyl',
+    image: '/images/merch/black-velvet-vinyl.jpg',
+    tag: 'ANALOG MASTER',
+    origin: 'IMPORT',
+    rpm: '33⅓ RPM AUDIOPHILE CUT',
+  },
+  {
+    id: 'static',
+    label: '03 // ACID',
+    shortName: 'Static Wraith',
+    title: 'Static Wraith "Feed The Noise" Acid-Wash Tee',
+    spec: '240 GSM HEAVY COTTON // DISTRESSED PRINT',
+    catNo: 'ARC-TEE-03',
+    edition: 'CUSTOM IN-HOUSE RUN',
+    price: 'Rp 360.000',
+    slug: 'static-wraith-feed-the-noise-grunge-tee',
+    image: '/images/merch/static-wraith-tee.jpg',
+    tag: 'IN-HOUSE MERCH',
+    origin: 'IN_HOUSE',
+    rpm: 'BOXY STREETWEAR FIT',
+  },
+];
 
 export default function HeroKalcer() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const activeItem = VAULT_ITEMS[activeIndex];
 
   // Parallax scroll controls
   const { scrollYProgress } = useScroll({
@@ -138,117 +195,219 @@ export default function HeroKalcer() {
           </motion.div>
         </motion.div>
 
-        {/* Right Column: Interactive Vinyl Turntable & Merch Spotlight */}
+        {/* Right Column: Premium Gatefold Sleeve & Turntable Showcase */}
         <motion.div
           style={{ y: yDisc }}
-          className="lg:col-span-5 relative flex flex-col items-center justify-center"
+          className="lg:col-span-5 relative flex flex-col items-center justify-center w-full"
         >
-          {/* Turntable / Sleeve Container */}
-          <div className="relative w-full max-w-[420px] aspect-square flex items-center justify-center">
-            {/* Spinning Vinyl Record Disc */}
-            <motion.div
-              style={{ rotate: vinylRotate }}
-              animate={isPlaying ? { rotate: [0, 360] } : false}
-              transition={{ repeat: Infinity, duration: 16, ease: 'linear' }}
-              className="absolute w-[320px] sm:w-[380px] h-[320px] sm:h-[380px] rounded-full vinyl-grooves shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_40px_rgba(217,119,6,0.15)] flex items-center justify-center border-4 border-zinc-900 cursor-pointer"
-              onClick={() => setIsPlaying(!isPlaying)}
-              title="Click to toggle vinyl spin"
-            >
-              {/* Record Grooves Overlay */}
-              <div className="absolute inset-3 rounded-full border border-zinc-700/30" />
-              <div className="absolute inset-8 rounded-full border border-zinc-700/20" />
-              <div className="absolute inset-16 rounded-full border border-zinc-700/30" />
-              <div className="absolute inset-24 rounded-full border border-zinc-700/20" />
-              <div className="absolute inset-32 rounded-full border border-zinc-700/40" />
+          {/* Main Vault Crate Console Frame */}
+          <div className="relative w-full max-w-[460px] bg-gradient-to-b from-[#141414]/95 via-[#0e0e0e]/95 to-[#070707] border border-[#D97706]/35 rounded-2xl p-4 sm:p-5 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(217,119,6,0.12)] group">
+            {/* Top Subtle Amber Ambient Bloom inside the card */}
+            <div className="absolute top-0 right-1/4 w-48 h-32 bg-[#D97706]/10 rounded-full blur-[60px] pointer-events-none" />
 
-              {/* Center Vinyl Label */}
-              <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#D97706] text-[#121212] p-2 flex flex-col items-center justify-center text-center shadow-inner border-2 border-[#B45309]">
-                <span className="text-[9px] font-black uppercase tracking-widest leading-none">THE VINYL CRATE</span>
-                <span className="text-[7px] font-mono tracking-widest mt-0.5">STEREO // 33⅓</span>
-                <div className="w-4 h-4 rounded-full bg-[#121212] my-1 border border-[#F4EBD9]/40 flex items-center justify-center">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#F4EBD9]" />
-                </div>
-                <span className="text-[7px] font-mono uppercase tracking-tight">SIDE A • FIRST CUT</span>
-                <span className="text-[6px] text-zinc-900/80 font-mono mt-0.5">MADE IN ARCHIVE</span>
-              </div>
-            </motion.div>
-
-            {/* Front Floating Album Sleeve Mockup */}
-            <motion.div
-              initial={{ x: 60, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="relative z-20 w-[240px] sm:w-[270px] aspect-square rounded-sm overflow-hidden shadow-2xl border border-[#F4EBD9]/20 bg-zinc-950 group -translate-x-8 translate-y-6"
-            >
-              <Image
-                src="/images/merch/midnight-ravens-tee.jpg"
-                alt="Midnight Ravens Vintage Tour Tee"
-                fill
-                sizes="(max-width: 768px) 240px, 270px"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                priority
-              />
-
-              {/* Distressed Sleeve Corner Badge */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
-
-              <div className="absolute top-2.5 left-2.5 bg-black/80 border border-[#D97706]/40 px-2 py-0.5 text-[9px] font-mono text-[#D97706] tracking-wider uppercase backdrop-blur-sm">
-                SERIES 01 // CRATE
-              </div>
-
-              <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-end justify-between">
-                <div>
-                  <p className="text-[10px] font-mono uppercase tracking-widest text-[#D97706]">Tour Edition</p>
-                  <p className="text-xs font-bold text-[#F4EBD9] leading-tight">Midnight Ravens '94</p>
-                </div>
-                <span className="text-[10px] font-mono text-[#F4EBD9]/80 bg-zinc-900/90 px-2 py-0.5 border border-[#F4EBD9]/15">
-                  Rp 385.000
+            {/* Header: Studio Status & Interactive Drop Selector Tabs */}
+            <div className="flex items-center justify-between border-b border-[#F4EBD9]/10 pb-3 mb-4 select-none">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[10px] font-mono tracking-widest text-[#D97706] uppercase font-bold">
+                  VAULT SPECIMEN
+                </span>
+                <span className="text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider">
+                  [{activeItem.catNo}]
                 </span>
               </div>
-            </motion.div>
-          </div>
 
-          {/* Interactive Player Needle & Equalizer Controls */}
-          <div className="mt-8 flex items-center gap-4 bg-zinc-900/90 border border-[#F4EBD9]/15 px-4 py-2.5 backdrop-blur-md">
-            <button
-              onClick={() => setIsPlaying(!isPlaying)}
-              className="p-1.5 rounded-full hover:bg-[#D97706]/20 text-[#D97706] transition-colors"
-              aria-label={isPlaying ? 'Pause vinyl spin' : 'Play vinyl spin'}
-            >
-              {isPlaying ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-zinc-500" />}
-            </button>
-
-            {/* Audio Waveform Bars Simulation */}
-            <div className="flex items-center gap-1 h-5 w-20">
-              <span
-                className={`w-1 bg-[#D97706] transition-all duration-300 ${
-                  isPlaying ? 'h-4 animate-[equalizerWave_0.8s_ease-in-out_infinite]' : 'h-1.5 opacity-40'
-                }`}
-              />
-              <span
-                className={`w-1 bg-[#F4EBD9] transition-all duration-300 ${
-                  isPlaying ? 'h-3 animate-[equalizerWave_1.1s_ease-in-out_infinite_0.2s]' : 'h-1.5 opacity-40'
-                }`}
-              />
-              <span
-                className={`w-1 bg-[#D97706] transition-all duration-300 ${
-                  isPlaying ? 'h-5 animate-[equalizerWave_0.9s_ease-in-out_infinite_0.4s]' : 'h-1.5 opacity-40'
-                }`}
-              />
-              <span
-                className={`w-1 bg-[#F4EBD9] transition-all duration-300 ${
-                  isPlaying ? 'h-3 animate-[equalizerWave_1.3s_ease-in-out_infinite_0.1s]' : 'h-1.5 opacity-40'
-                }`}
-              />
-              <span
-                className={`w-1 bg-[#D97706] transition-all duration-300 ${
-                  isPlaying ? 'h-4 animate-[equalizerWave_0.7s_ease-in-out_infinite_0.3s]' : 'h-1.5 opacity-40'
-                }`}
-              />
+              {/* Drop Selector Tabs */}
+              <div className="flex items-center gap-1 bg-black/60 p-1 rounded-full border border-white/10">
+                {VAULT_ITEMS.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveIndex(idx)}
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider uppercase transition-all duration-300 ${
+                      activeIndex === idx
+                        ? 'bg-[#D97706] text-[#121212] font-black shadow-[0_0_12px_rgba(217,119,6,0.4)]'
+                        : 'text-[#F4EBD9]/60 hover:text-[#F4EBD9] hover:bg-white/5'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="text-[11px] font-mono text-[#F4EBD9]/80 pl-2 border-l border-[#F4EBD9]/15">
-              <span>{isPlaying ? 'TURNTABLE: 33⅓ RPM' : 'CRATE PAUSED'}</span>
+            {/* Main Stage: Realistic Gatefold Album Jacket with Pull-Out Vinyl */}
+            <div className="relative h-[270px] sm:h-[300px] w-full flex items-center justify-center my-1 select-none overflow-hidden sm:overflow-visible">
+              {/* Spinning 12" Vinyl Disc (Sliding out to the right) */}
+              <motion.div
+                style={{ rotate: vinylRotate }}
+                animate={isPlaying ? { rotate: [0, 360] } : false}
+                transition={{ repeat: Infinity, duration: 16, ease: 'linear' }}
+                onClick={() => setIsPlaying(!isPlaying)}
+                title="Click to toggle vinyl playback spin"
+                className="absolute right-0 sm:right-2 w-[210px] sm:w-[245px] h-[210px] sm:h-[245px] rounded-full vinyl-grooves shadow-[0_20px_50px_rgba(0,0,0,0.95),0_0_30px_rgba(217,119,6,0.2)] flex items-center justify-center border-4 border-zinc-900 cursor-pointer z-10 hover:brightness-110 transition-all"
+              >
+                {/* Vinyl Grooves Rings */}
+                <div className="absolute inset-2 sm:inset-3 rounded-full border border-zinc-700/30 pointer-events-none" />
+                <div className="absolute inset-6 sm:inset-8 rounded-full border border-zinc-700/20 pointer-events-none" />
+                <div className="absolute inset-12 sm:inset-16 rounded-full border border-zinc-700/30 pointer-events-none" />
+                <div className="absolute inset-20 sm:inset-24 rounded-full border border-zinc-700/20 pointer-events-none" />
+
+                {/* Grooves Light Flare sheen */}
+                <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/[0.04] to-transparent pointer-events-none" />
+
+                {/* Center Vinyl Label */}
+                <div className="relative w-22 h-22 sm:w-26 sm:h-26 rounded-full bg-[#D97706] text-[#121212] p-2 flex flex-col items-center justify-center text-center shadow-inner border-2 border-[#B45309]">
+                  <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest leading-none">
+                    SALAH SKENA
+                  </span>
+                  <span className="text-[6px] sm:text-[7px] font-mono tracking-widest mt-0.5">
+                    STEREO // 33⅓
+                  </span>
+                  <div className="w-3.5 h-3.5 rounded-full bg-[#121212] my-1 border border-[#F4EBD9]/40 flex items-center justify-center">
+                    <div className="w-1 h-1 rounded-full bg-[#F4EBD9]" />
+                  </div>
+                  <span className="text-[6px] font-mono uppercase tracking-tight">
+                    {activeItem.origin === 'IMPORT' ? 'IMPORT CUT' : 'IN-HOUSE'}
+                  </span>
+                  <span className="text-[5px] text-zinc-900/80 font-mono">
+                    ARCHIVE WAX
+                  </span>
+                </div>
+              </motion.div>
+
+              {/* Front Gatefold Album Jacket / Merch Specimen Sleeve */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeItem.id}
+                  initial={{ opacity: 0, x: -20, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: 20, scale: 0.96 }}
+                  transition={{ duration: 0.4 }}
+                  className="absolute left-0 sm:left-2 w-[210px] sm:w-[240px] h-[210px] sm:h-[240px] rounded-sm overflow-hidden shadow-[0_20px_45px_rgba(0,0,0,0.9),0_0_25px_rgba(217,119,6,0.1)] border border-[#F4EBD9]/25 bg-zinc-950 z-20 group/sleeve cursor-pointer"
+                >
+                  {/* Left Spine Cardboard Edge */}
+                  <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-gradient-to-r from-zinc-800 via-zinc-900 to-transparent border-r border-white/10 z-30 pointer-events-none" />
+
+                  <Image
+                    src={activeItem.image}
+                    alt={activeItem.title}
+                    fill
+                    sizes="(max-width: 640px) 210px, 240px"
+                    className="object-cover transition-transform duration-700 ease-out group-hover/sleeve:scale-105"
+                    priority
+                  />
+
+                  {/* Clean Film Overlay with subtle vignette */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30 pointer-events-none" />
+
+                  {/* Top-Right Technical Archival Registration Mark */}
+                  <div className="absolute top-2 right-2 text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider">
+                    ⌜ ⌝
+                  </div>
+                  <div className="absolute bottom-2 left-4 text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider">
+                    ⌞ ⌟
+                  </div>
+
+                  {/* Top Obi / Archival Badge */}
+                  <div className="absolute top-2.5 left-4 flex flex-col gap-1 items-start">
+                    <span className="bg-[#D97706] text-[#121212] font-black text-[9px] font-mono px-2 py-0.5 uppercase tracking-wider shadow-md rounded-xs">
+                      {activeItem.tag}
+                    </span>
+                  </div>
+
+                  {/* Bottom Jacket Overlay Info */}
+                  <div className="absolute bottom-2.5 left-4 right-2.5 flex items-end justify-between">
+                    <div className="pr-1">
+                      <p className="text-[9px] font-mono uppercase tracking-widest text-[#D97706] font-semibold">
+                        {activeItem.edition}
+                      </p>
+                      <p className="text-xs font-black text-[#F4EBD9] leading-tight drop-shadow truncate max-w-[150px]">
+                        {activeItem.shortName}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Bottom Metadata & Spec Callout Bar */}
+            <div className="mt-4 pt-3.5 border-t border-[#F4EBD9]/10">
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-[9px] font-mono text-[#D97706] uppercase tracking-widest font-semibold mb-0.5">
+                    <span>{activeItem.spec}</span>
+                  </div>
+                  <h3 className="text-sm sm:text-base font-black text-[#F4EBD9] leading-snug truncate">
+                    {activeItem.title}
+                  </h3>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <span className="text-[9px] font-mono text-[#F4EBD9]/40 uppercase tracking-widest block">
+                    Crate Price
+                  </span>
+                  <span className="text-sm sm:text-base font-black font-mono text-[#D97706]">
+                    {activeItem.price}
+                  </span>
+                </div>
+              </div>
+
+              {/* Integrated Turntable Controls & Quick Dig CTA */}
+              <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+                {/* Turntable spin toggle & Equalizer */}
+                <div className="flex items-center gap-2.5 bg-black/50 px-3 py-1.5 rounded-full border border-white/10">
+                  <button
+                    onClick={() => setIsPlaying(!isPlaying)}
+                    className="p-1 rounded-full hover:bg-[#D97706]/20 text-[#D97706] transition-colors"
+                    aria-label={isPlaying ? 'Pause vinyl spin' : 'Play vinyl spin'}
+                    title={isPlaying ? 'Pause turntable' : 'Spin turntable'}
+                  >
+                    {isPlaying ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-zinc-500" />}
+                  </button>
+
+                  {/* Equalizer Frequency Bars */}
+                  <div className="flex items-center gap-0.5 h-4 w-14">
+                    <span
+                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${
+                        isPlaying ? 'h-3.5 animate-[equalizerWave_0.8s_ease-in-out_infinite]' : 'h-1 opacity-30'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 bg-[#F4EBD9] rounded-full transition-all duration-300 ${
+                        isPlaying ? 'h-2.5 animate-[equalizerWave_1.1s_ease-in-out_infinite_0.2s]' : 'h-1 opacity-30'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${
+                        isPlaying ? 'h-4 animate-[equalizerWave_0.9s_ease-in-out_infinite_0.4s]' : 'h-1 opacity-30'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 bg-[#F4EBD9] rounded-full transition-all duration-300 ${
+                        isPlaying ? 'h-2 animate-[equalizerWave_1.3s_ease-in-out_infinite_0.1s]' : 'h-1 opacity-30'
+                      }`}
+                    />
+                    <span
+                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${
+                        isPlaying ? 'h-3 animate-[equalizerWave_0.7s_ease-in-out_infinite_0.3s]' : 'h-1 opacity-30'
+                      }`}
+                    />
+                  </div>
+
+                  <span className="text-[10px] font-mono text-[#F4EBD9]/70 tracking-wider">
+                    {isPlaying ? '33⅓ RPM' : 'OFF'}
+                  </span>
+                </div>
+
+                {/* Inspect Link CTA */}
+                <Link
+                  href={`/shop/${activeItem.slug}`}
+                  className="inline-flex items-center gap-1.5 bg-[#D97706] hover:bg-[#F4EBD9] text-[#121212] font-black text-xs font-mono uppercase tracking-wider px-3.5 py-1.5 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(217,119,6,0.25)] hover:shadow-[0_0_20px_rgba(244,235,217,0.4)] group/btn"
+                >
+                  <span>Dig Piece</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </motion.div>

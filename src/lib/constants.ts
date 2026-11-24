@@ -3,9 +3,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** App metadata */
-export const APP_NAME = 'The Vinyl Crate' as const;
+export const APP_NAME = 'SALAH SKENA' as const;
 export const APP_DESCRIPTION =
-  'Curated band merchandise for true collectors — import & in-house tees.' as const;
+  'Curated band merchandise & analog music archive for true collectors — import & in-house tees.' as const;
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 
 // ── Colour palette (matches @theme in globals.css) ───────────────────────────

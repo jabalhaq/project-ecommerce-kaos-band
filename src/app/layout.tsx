@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { Playfair_Display, Inter } from 'next/font/google';
 import './globals.css';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import StoreLayoutShell from '@/components/layout/StoreLayoutShell';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -18,17 +17,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'The Vinyl Crate | Band Merch & Music Merchandise',
+  title: 'SALAH SKENA | Band Merch & Underground Music Archive',
   description:
     'Curated band merch for the analog soul. Authentic vintage-styled merchandise from your favourite bands — metal, punk, grunge, and classic rock.',
-  keywords: ['band merch', 'music merchandise', 'vinyl', 'rock', 'punk', 'metal', 'grunge'],
+  keywords: ['salah skena', 'band merch', 'music merchandise', 'vinyl', 'rock', 'punk', 'metal', 'grunge', 'kaos band'],
   openGraph: {
-    title: 'The Vinyl Crate | Band Merch & Music Merchandise',
-    description: 'Curated band merch for the analog soul.',
+    title: 'SALAH SKENA | Band Merch & Underground Music Archive',
+    description: 'Curated band merch for the analog soul by Salah Skena.',
     type: 'website',
   },
 };
-
 export default function RootLayout({
   children,
 }: {
@@ -47,9 +45,7 @@ export default function RootLayout({
       <body
         className={`${inter.className} bg-[#121212] text-[#F4EBD9] min-h-screen flex flex-col antialiased`}
       >
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <StoreLayoutShell>{children}</StoreLayoutShell>
       </body>
     </html>
   );

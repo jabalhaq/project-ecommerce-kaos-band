@@ -1,7 +1,6 @@
-// src/app/actions/admin.ts
-
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import type {
   ProductInsert,
@@ -13,6 +12,9 @@ import type {
 
 // ── Guard helper ─────────────────────────────────────────────────────────────
 
+import { createAdminClient } from '@/lib/supabase/admin';
+import { isAdminUser } from '@/lib/auth-roles';
+
 async function requireAdmin() {
   const supabase = await createClient();
   const {
@@ -21,13 +23,25 @@ async function requireAdmin() {
   } = await supabase.auth.getUser();
   if (error || !user) throw new Error('Not authenticated');
 
-  const { data: profile } = await (supabase
-    .from('profiles') as any)
-    .select('role')
-    .eq('id', user.id)
-    .single();
-  if (profile?.role !== 'admin') throw new Error('Forbidden: admins only');
-  return supabase;
+  const adminClient = createAdminClient();
+  let profile: any = null;
+  try {
+    const { data } = await (adminClient.from('profiles') as any)
+      .select('role')
+      .eq('id', user.id)
+      .single();
+    profile = data;
+  } catch {}
+
+  const isAdmin = isAdminUser({
+    role: profile?.role,
+    email: user.email,
+    app_metadata: (user as any)?.app_metadata,
+    user_metadata: (user as any)?.user_metadata,
+  });
+
+  if (!isAdmin) throw new Error('Forbidden: admins only');
+  return adminClient;
 }
 
 // ── Products ──────────────────────────────────────────────────────────────────
@@ -92,6 +106,9 @@ export async function createProduct(input: CreateProductInput) {
       if (imgErr) throw imgErr;
     }
 
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    revalidatePath('/shop');
     return { product };
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Unknown error';
@@ -110,6 +127,9 @@ export async function updateProduct(productId: string, update: ProductUpdate) {
       .select('*')
       .single();
     if (error) throw error;
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    revalidatePath('/shop');
     return { product: data };
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Unknown error';
@@ -118,11 +138,148 @@ export async function updateProduct(productId: string, update: ProductUpdate) {
   }
 }
 
+export async function toggleProductActive(productId: string, currentStatus: boolean) {
+  try {
+    const supabase = await requireAdmin();
+    const { data, error } = await (supabase
+      .from('products') as any)
+      .update({ is_active: !currentStatus })
+      .eq('id', productId)
+      .select('*')
+      .single();
+    if (error) throw error;
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    revalidatePath('/shop');
+    return { success: true, is_active: data.is_active };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : 'Unknown error';
+    console.error('toggleProductActive error:', msg);
+    return { error: msg };
+  }
+}
+
+export interface UpdateProductFullInput {
+  title: string;
+  slug: string;
+  description?: string;
+  category_id?: string;
+  genre_id?: string;
+  origin_type: 'IMPORT' | 'IN_HOUSE';
+  base_price: number;
+  weight_grams?: number;
+  is_active?: boolean;
+  image_url?: string;
+  variants?: { size: ShirtSize; sku?: string; stock_quantity: number }[];
+}
+
+export async function updateProductFull(productId: string, input: UpdateProductFullInput) {
+  try {
+    const supabase = await requireAdmin();
+
+    const { variants, image_url, ...productFields } = input;
+
+    // 1. Update product base info
+    const { data: product, error: productErr } = await (supabase
+      .from('products') as any)
+      .update({
+        ...productFields,
+        description: productFields.description || null,
+        category_id: productFields.category_id || null,
+        genre_id: productFields.genre_id || null,
+        weight_grams: productFields.weight_grams ?? 220,
+        is_active: productFields.is_active ?? true,
+      })
+      .eq('id', productId)
+      .select('*')
+      .single();
+    if (productErr) throw productErr;
+
+    // 2. Update/upsert primary image if provided
+    if (image_url) {
+      const { data: existingImgs } = await (supabase.from('product_images') as any)
+        .select('id')
+        .eq('product_id', productId);
+      if (existingImgs && existingImgs.length > 0) {
+        await (supabase.from('product_images') as any)
+          .update({ image_url, is_primary: true })
+          .eq('id', existingImgs[0].id);
+      } else {
+        await (supabase.from('product_images') as any).insert({
+          product_id: productId,
+          image_url,
+          is_primary: true,
+        });
+      }
+    }
+
+    // 3. Upsert variants
+    if (variants && variants.length > 0) {
+      for (const v of variants) {
+        await (supabase.from('product_variants') as any).upsert(
+          {
+            product_id: productId,
+            size: v.size,
+            sku: v.sku || `${input.slug.slice(0, 8).toUpperCase()}-${v.size}`,
+            stock_quantity: v.stock_quantity,
+          },
+          { onConflict: 'product_id,size' }
+        );
+      }
+    }
+
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    revalidatePath('/shop');
+    return { product };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : 'Unknown error';
+    console.error('updateProductFull error:', msg);
+    return { error: msg };
+  }
+}
+
+export async function updateProductVariantsStock(
+  productId: string,
+  variantStocks: { size: ShirtSize; stock_quantity: number }[]
+) {
+  try {
+    const supabase = await requireAdmin();
+
+    for (const item of variantStocks) {
+      await (supabase.from('product_variants') as any).upsert(
+        {
+          product_id: productId,
+          size: item.size,
+          stock_quantity: item.stock_quantity,
+        },
+        { onConflict: 'product_id,size' }
+      );
+    }
+
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    revalidatePath('/shop');
+    return { success: true };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : 'Unknown error';
+    console.error('updateProductVariantsStock error:', msg);
+    return { error: msg };
+  }
+}
+
 export async function deleteProduct(productId: string) {
   try {
     const supabase = await requireAdmin();
+    // Cascade delete variants and images first if foreign keys aren't cascaded
+    await (supabase.from('product_images') as any).delete().eq('product_id', productId);
+    await (supabase.from('product_variants') as any).delete().eq('product_id', productId);
     const { error } = await (supabase.from('products') as any).delete().eq('id', productId);
     if (error) throw error;
+
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
+    revalidatePath('/shop');
     return { success: true };
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Unknown error';
@@ -143,6 +300,8 @@ export async function updateVariantStock(variantId: string, stock_quantity: numb
       .select('*')
       .single();
     if (error) throw error;
+    revalidatePath('/admin');
+    revalidatePath('/admin/products');
     return { variant: data };
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Unknown error';
@@ -152,6 +311,26 @@ export async function updateVariantStock(variantId: string, stock_quantity: numb
 }
 
 // ── Orders ────────────────────────────────────────────────────────────────────
+
+export async function updateOrderStatusAdmin(orderId: string, status: string) {
+  try {
+    const supabase = await requireAdmin();
+    const { data, error } = await (supabase
+      .from('orders') as any)
+      .update({ status })
+      .eq('id', orderId)
+      .select('*')
+      .single();
+    if (error) throw error;
+    revalidatePath('/admin');
+    revalidatePath('/admin/orders');
+    return { order: data };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : 'Unknown error';
+    console.error('updateOrderStatusAdmin error:', msg);
+    return { error: msg };
+  }
+}
 
 export async function updateOrderTracking(
   orderId: string,
@@ -171,10 +350,28 @@ export async function updateOrderTracking(
       .select('*')
       .single();
     if (error) throw error;
+    revalidatePath('/admin');
+    revalidatePath('/admin/orders');
     return { order: data };
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Unknown error';
     console.error('updateOrderTracking error:', msg);
+    return { error: msg };
+  }
+}
+
+export async function deleteOrder(orderId: string) {
+  try {
+    const supabase = await requireAdmin();
+    await (supabase.from('order_items') as any).delete().eq('order_id', orderId);
+    const { error } = await (supabase.from('orders') as any).delete().eq('id', orderId);
+    if (error) throw error;
+    revalidatePath('/admin');
+    revalidatePath('/admin/orders');
+    return { success: true };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : 'Unknown error';
+    console.error('deleteOrder error:', msg);
     return { error: msg };
   }
 }

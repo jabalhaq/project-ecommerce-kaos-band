@@ -2,8 +2,11 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ShoppingBag, ArrowRight } from 'lucide-react';
+import { X, ShoppingBag, ArrowRight, ShieldAlert, Lock, Disc } from 'lucide-react';
+import Link from 'next/link';
 import { useCartStore } from '@/stores/cart-store';
+import { useAuthStore } from '@/stores/auth-store';
+import { isAdminUser } from '@/lib/auth-roles';
 import CartItem from './CartItem';
 import { formatIDR } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -16,9 +19,12 @@ interface CartDrawerProps {
 export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const items = useCartStore((state) => state.items);
   const totalPrice = useCartStore((state) => state.getTotalPrice());
+  const user = useAuthStore((state) => state.user);
+  const isAdmin = isAdminUser(user);
   const router = useRouter();
 
   const handleCheckout = () => {
+    if (isAdmin) return;
     onClose();
     router.push('/checkout');
   };
@@ -64,10 +70,12 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             {/* Items List */}
             <div className="flex-1 overflow-y-auto px-6 py-4 divide-y divide-[#F4EBD9]/10">
               {items.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center space-y-4 text-[#F4EBD9]/60 py-20">
-                  <span className="text-5xl">🛒</span>
+                <div className="h-full flex flex-col items-center justify-center text-center space-y-3 text-[#F4EBD9]/60 py-20">
+                  <div className="w-16 h-16 rounded-full bg-white/[0.03] border border-[#F4EBD9]/10 flex items-center justify-center mb-1">
+                    <ShoppingBag className="h-7 w-7 text-[#D97706]/60 stroke-[1.5]" />
+                  </div>
                   <p className="font-[family-name:var(--font-playfair)] text-lg text-[#F4EBD9]">Your crate is empty</p>
-                  <p className="text-xs max-w-xs">Explore our archive of rare band merch and add your favorite tees.</p>
+                  <p className="text-xs max-w-xs font-sans text-[#F4EBD9]/50">Explore our archive of rare band merch and add your favorite tees.</p>
                 </div>
               ) : (
                 items.map((item) => <CartItem key={item.variantId} item={item} />)
@@ -83,15 +91,29 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     {formatIDR(totalPrice)}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#F4EBD9]/40 font-mono">
-                  Shipping and taxes calculated during checkout via Biteship.
-                </p>
-                <button
-                  onClick={handleCheckout}
-                  className="w-full bg-[#D97706] text-[#121212] py-4 font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-2 hover:bg-[#F4EBD9] transition-colors"
-                >
-                  Proceed to Checkout <ArrowRight className="h-4 w-4" />
-                </button>
+                
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full bg-white/[0.04] border border-white/10 text-[#F4EBD9]/40 py-4 font-mono font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <Lock className="h-4 w-4" />
+                    Checkout Dinonaktifkan (Akun Admin)
+                  </button>
+                ) : (
+                  <>
+                    <p className="text-[11px] text-[#F4EBD9]/40 font-mono">
+                      Shipping and taxes calculated during checkout via Biteship.
+                    </p>
+                    <button
+                      onClick={handleCheckout}
+                      className="w-full bg-[#D97706] text-[#121212] py-4 font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-2 hover:bg-[#F4EBD9] transition-colors"
+                    >
+                      Proceed to Checkout <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </motion.div>

@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { ProfileRow as User } from '@/types/database';
+import type { ProfileRow } from '@/types/database';
+
+export type AuthUser = ProfileRow & {
+  email?: string | null;
+};
 
 interface AuthState {
-  user: User | null;
+  user: AuthUser | null;
   isLoading: boolean;
-  setUser: (user: User | null) => void;
+  setUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
   clearUser: () => void;
 }
