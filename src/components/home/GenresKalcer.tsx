@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Flame, Zap, Disc3, Radio, ArrowUpRight } from 'lucide-react';
+import { Flame, Zap, Disc3, Radio, ArrowUpRight, Sparkles } from 'lucide-react';
 
 const GENRES_KALCER = [
   {
@@ -50,6 +50,17 @@ const GENRES_KALCER = [
     border: 'border-[#F59E0B]/30',
     bg: 'from-zinc-950 via-zinc-900/90 to-black',
   },
+  {
+    name: 'Indie',
+    title: 'Indie & Post-Punk',
+    icon: Sparkles,
+    tag: 'JANGLE REVERB & DIY CASSETTE',
+    cat: 'ARC-IND-05',
+    description: 'Jangle melodies, chorus pedal swirls, nostalgic cassette tape warmth, and authentic underground indie revival.',
+    accent: '#38BDF8',
+    border: 'border-[#38BDF8]/30',
+    bg: 'from-zinc-950 via-slate-900/90 to-black',
+  },
 ];
 
 export default function GenresKalcer() {
@@ -72,7 +83,7 @@ export default function GenresKalcer() {
       </div>
 
       {/* Grid of Culture Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
         {GENRES_KALCER.map((genre, index) => {
           const Icon = genre.icon;
           return (

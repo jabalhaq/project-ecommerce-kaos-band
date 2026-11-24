@@ -120,3 +120,56 @@ export async function signInWithGoogle() {
     return { error: e.message };
   }
 }
+
+export async function sendPasswordResetLink(email: string) {
+  try {
+    if (!email || !email.includes('@')) {
+      return { error: 'Format email tidak valid.' };
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const adminClient = createAdminClient();
+
+    // 1. Check if user exists
+    const { data: usersData, error: listErr } = await adminClient.auth.admin.listUsers();
+    if (listErr) throw listErr;
+
+    const user = usersData?.users?.find(
+      (u) => u.email?.toLowerCase() === normalizedEmail
+    );
+
+    if (!user) {
+      return { error: 'Email ini belum terdaftar sebagai akun kolektor.' };
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const redirectTo = `${appUrl}/auth/reset-password`;
+
+    // 2. Attempt standard Supabase password reset email
+    const supabase = await createClient();
+    const { error: resetErr } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo,
+    });
+
+    let recoveryUrl: string | null = null;
+    if (resetErr) {
+      console.warn('Standard resetPasswordForEmail failed, generating recovery link via admin API:', resetErr.message);
+      const { data: linkData, error: linkErr } = await adminClient.auth.admin.generateLink({
+        type: 'recovery',
+        email: normalizedEmail,
+        options: { redirectTo },
+      });
+      if (linkErr) throw linkErr;
+      recoveryUrl = linkData?.properties?.action_link || null;
+    }
+
+    return {
+      success: true,
+      message: 'Tautan pemulihan kata sandi telah dikirim. Silakan periksa email Anda.',
+      recoveryUrl: recoveryUrl || undefined,
+    };
+  } catch (e: any) {
+    console.error('sendPasswordResetLink error:', e);
+    return { error: e?.message || 'Gagal memproses reset kata sandi.' };
+  }
+}

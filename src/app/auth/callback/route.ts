@@ -24,6 +24,12 @@ export async function GET(request: Request) {
     }
   }
 
+  // If no code is present (e.g. implicit flow where tokens are in the URL hash),
+  // redirect to next if specified so the browser forwards hash fragments to the destination page.
+  if (next && next !== '/') {
+    return NextResponse.redirect(`${origin}${next}`);
+  }
+
   // return the user to an error page with instructions
   return NextResponse.redirect(`${origin}/auth/auth-code-error`);
 }

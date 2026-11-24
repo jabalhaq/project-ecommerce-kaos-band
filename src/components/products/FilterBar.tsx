@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Filter, X, ChevronDown } from 'lucide-react';
 
-const GENRES = ['Metal', 'Punk', 'Grunge', 'Classic Rock'];
+const GENRES = ['Metal', 'Punk', 'Grunge', 'Classic Rock', 'Indie'];
 const ORIGINS = [
   { label: 'Import', value: 'IMPORT' },
   { label: 'In-House', value: 'IN_HOUSE' },

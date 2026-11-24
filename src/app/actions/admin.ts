@@ -44,6 +44,26 @@ async function requireAdmin() {
   return adminClient;
 }
 
+function formatAdminError(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (typeof e === 'object' && e !== null) {
+    const obj = e as any;
+    if (obj.message) {
+      if (obj.code === '23505') {
+        if (obj.details?.includes('sku') || obj.message?.includes('sku')) {
+          return 'Kode SKU produk sudah pernah digunakan. Mohon gunakan SKU yang berbeda.';
+        }
+        if (obj.details?.includes('slug') || obj.message?.includes('slug')) {
+          return 'Slug atau judul produk sudah ada di katalog. Mohon ubah judul produk.';
+        }
+      }
+      return obj.details ? `${obj.message} (${obj.details})` : obj.message;
+    }
+    return JSON.stringify(e);
+  }
+  return String(e) || 'Terjadi kesalahan pada sistem admin';
+}
+
 // ── Products ──────────────────────────────────────────────────────────────────
 
 export interface CreateProductInput {
@@ -91,7 +111,11 @@ export async function createProduct(input: CreateProductInput) {
         stock_quantity: v.stock_quantity,
       }));
       const { error: varErr } = await (supabase.from('product_variants') as any).insert(variantRows);
-      if (varErr) throw varErr;
+      if (varErr) {
+        // Rollback inserted product row so an empty broken product isn't left in DB
+        await (supabase.from('products') as any).delete().eq('id', product.id);
+        throw varErr;
+      }
     }
 
     // Insert images
@@ -103,7 +127,11 @@ export async function createProduct(input: CreateProductInput) {
         display_order: img.display_order ?? i,
       }));
       const { error: imgErr } = await (supabase.from('product_images') as any).insert(imageRows);
-      if (imgErr) throw imgErr;
+      if (imgErr) {
+        // Rollback inserted product row
+        await (supabase.from('products') as any).delete().eq('id', product.id);
+        throw imgErr;
+      }
     }
 
     revalidatePath('/admin');
@@ -111,7 +139,7 @@ export async function createProduct(input: CreateProductInput) {
     revalidatePath('/shop');
     return { product };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('createProduct error:', msg);
     return { error: msg };
   }
@@ -132,7 +160,7 @@ export async function updateProduct(productId: string, update: ProductUpdate) {
     revalidatePath('/shop');
     return { product: data };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('updateProduct error:', msg);
     return { error: msg };
   }
@@ -153,7 +181,7 @@ export async function toggleProductActive(productId: string, currentStatus: bool
     revalidatePath('/shop');
     return { success: true, is_active: data.is_active };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('toggleProductActive error:', msg);
     return { error: msg };
   }
@@ -233,7 +261,7 @@ export async function updateProductFull(productId: string, input: UpdateProductF
     revalidatePath('/shop');
     return { product };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('updateProductFull error:', msg);
     return { error: msg };
   }
@@ -262,7 +290,7 @@ export async function updateProductVariantsStock(
     revalidatePath('/shop');
     return { success: true };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('updateProductVariantsStock error:', msg);
     return { error: msg };
   }
@@ -282,7 +310,7 @@ export async function deleteProduct(productId: string) {
     revalidatePath('/shop');
     return { success: true };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('deleteProduct error:', msg);
     return { error: msg };
   }
@@ -304,7 +332,7 @@ export async function updateVariantStock(variantId: string, stock_quantity: numb
     revalidatePath('/admin/products');
     return { variant: data };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('updateVariantStock error:', msg);
     return { error: msg };
   }
@@ -326,7 +354,7 @@ export async function updateOrderStatusAdmin(orderId: string, status: string) {
     revalidatePath('/admin/orders');
     return { order: data };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('updateOrderStatusAdmin error:', msg);
     return { error: msg };
   }
@@ -354,7 +382,7 @@ export async function updateOrderTracking(
     revalidatePath('/admin/orders');
     return { order: data };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('updateOrderTracking error:', msg);
     return { error: msg };
   }
@@ -370,7 +398,7 @@ export async function deleteOrder(orderId: string) {
     revalidatePath('/admin/orders');
     return { success: true };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('deleteOrder error:', msg);
     return { error: msg };
   }
@@ -401,7 +429,7 @@ export async function uploadProductImage(
 
     return { url: publicUrl, path: uploadData.path };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('uploadProductImage error:', msg);
     return { error: msg };
   }
@@ -424,7 +452,7 @@ export async function deleteProductImage(storagePath: string, imageId: string) {
 
     return { success: true };
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Unknown error';
+    const msg = formatAdminError(e);
     console.error('deleteProductImage error:', msg);
     return { error: msg };
   }

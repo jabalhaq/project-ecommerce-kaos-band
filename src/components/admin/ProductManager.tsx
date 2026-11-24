@@ -26,6 +26,7 @@ import {
   updateProductFull,
   updateProductVariantsStock,
 } from '@/app/actions/admin';
+import ProductImageUploader from './ProductImageUploader';
 
 interface ProductVariant {
   id: string;
@@ -674,7 +675,7 @@ export default function ProductManager({
                     required
                     value={editPrice}
                     onChange={(e) => setEditPrice(Number(e.target.value))}
-                    className="w-full bg-black/50 border border-white/10 focus:border-[#D97706] p-2.5 rounded-lg text-[#F4EBD9] outline-none"
+                    className="w-full bg-black/50 border border-white/10 focus:border-[#D97706] p-2.5 rounded-lg text-[#F4EBD9] outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                 </div>
                 <div>
@@ -687,7 +688,7 @@ export default function ProductManager({
                     required
                     value={editWeight}
                     onChange={(e) => setEditWeight(Number(e.target.value))}
-                    className="w-full bg-black/50 border border-white/10 focus:border-[#D97706] p-2.5 rounded-lg text-[#F4EBD9] outline-none"
+                    className="w-full bg-black/50 border border-white/10 focus:border-[#D97706] p-2.5 rounded-lg text-[#F4EBD9] outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                 </div>
                 <div>
@@ -705,8 +706,8 @@ export default function ProductManager({
                 </div>
               </div>
 
-              {/* Category, Genre, Image URL */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Category & Genre */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
                     Kategori
@@ -739,18 +740,15 @@ export default function ProductManager({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-                    URL Gambar Utama
-                  </label>
-                  <input
-                    type="text"
-                    value={editImageUrl}
-                    onChange={(e) => setEditImageUrl(e.target.value)}
-                    placeholder="/images/merch/..."
-                    className="w-full bg-black/50 border border-white/10 focus:border-[#D97706] p-2.5 rounded-lg text-[#F4EBD9] outline-none"
-                  />
-                </div>
+              </div>
+
+              {/* Product Image Uploader */}
+              <div className="p-4 rounded-xl border border-white/10 bg-black/30">
+                <ProductImageUploader
+                  value={editImageUrl}
+                  onChange={setEditImageUrl}
+                  label="Foto / Gambar Merchandise Kaos"
+                />
               </div>
 
               {/* Stock per Size Matrix */}
@@ -774,7 +772,7 @@ export default function ProductManager({
                           next[idx].stock_quantity = val;
                           setEditVariants(next);
                         }}
-                        className="w-full bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none"
+                        className="w-full bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
                     </div>
                   ))}
@@ -838,7 +836,7 @@ export default function ProductManager({
                       onChange={(e) =>
                         setStockInputs({ ...stockInputs, [sz]: Number(e.target.value) })
                       }
-                      className="w-full text-center bg-black border border-white/20 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none"
+                      className="w-full text-center bg-black border border-white/20 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </div>
                 ))}

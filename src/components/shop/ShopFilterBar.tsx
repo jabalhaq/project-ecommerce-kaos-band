@@ -12,6 +12,7 @@ import {
   Disc3,
   Radio,
   Sparkles,
+  Music,
   ArrowUpDown,
   RotateCcw,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ const GENRES = [
   { label: 'Punk & HC', slug: 'punk', icon: Zap },
   { label: 'Grunge', slug: 'grunge', icon: Disc3 },
   { label: 'Classic Rock', slug: 'classic-rock', icon: Radio },
+  { label: 'Indie Rock', slug: 'indie', icon: Music },
 ];
 
 const ORIGINS = [

@@ -137,4 +137,18 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 0 16px rgba(217, 119, 6, 0.2);
 }
 
+/* ── Hilangkan spinner / spin buttons pada input type="number" ── */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  margin: 0 !important;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+
+
 

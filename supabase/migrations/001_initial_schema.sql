@@ -170,7 +170,7 @@ ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 
 -- 7. Seed data
 INSERT INTO public.genres (name, slug) VALUES 
-('Metal', 'metal'), ('Punk', 'punk'), ('Grunge', 'grunge'), ('Classic Rock', 'classic-rock');
+('Metal', 'metal'), ('Punk', 'punk'), ('Grunge', 'grunge'), ('Classic Rock', 'classic-rock'), ('Indie', 'indie');
 
 INSERT INTO public.categories (name, slug) VALUES 
 ('T-Shirts', 't-shirts'), ('Hoodies', 'hoodies'), ('Accessories', 'accessories');

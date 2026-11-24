@@ -18,6 +18,7 @@ export const Footer = () => {
             <li><Link href="/genres/metal" className="hover:text-amber-500 transition">Metal</Link></li>
             <li><Link href="/genres/punk" className="hover:text-amber-500 transition">Punk</Link></li>
             <li><Link href="/genres/grunge" className="hover:text-amber-500 transition">Grunge</Link></li>
+            <li><Link href="/shop?genre=indie" className="hover:text-amber-500 transition">Indie</Link></li>
           </ul>
         </div>
         <div>

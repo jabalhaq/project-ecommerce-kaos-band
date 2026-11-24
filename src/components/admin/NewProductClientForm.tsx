@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Sparkles, Image as ImageIcon, Check } from 'lucide-react';
 import { createProduct } from '@/app/actions/admin';
+import ProductImageUploader from './ProductImageUploader';
 
 interface NewProductClientFormProps {
   categories: { id: string; name: string }[];
@@ -52,12 +53,16 @@ export default function NewProductClientForm({
         ? slug.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
         : title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
 
+      // Generate a unique SKU code with random salt to prevent collisions
+      const prefix = finalSlug.replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase() || 'PROD';
+      const salt = Math.random().toString(36).substring(2, 6).toUpperCase();
+
       const rawVariants = [
-        { size: 'S' as const, sku: `${finalSlug.slice(0, 8).toUpperCase()}-S`, stock_quantity: Number(stockS) || 0 },
-        { size: 'M' as const, sku: `${finalSlug.slice(0, 8).toUpperCase()}-M`, stock_quantity: Number(stockM) || 0 },
-        { size: 'L' as const, sku: `${finalSlug.slice(0, 8).toUpperCase()}-L`, stock_quantity: Number(stockL) || 0 },
-        { size: 'XL' as const, sku: `${finalSlug.slice(0, 8).toUpperCase()}-XL`, stock_quantity: Number(stockXL) || 0 },
-        { size: 'XXL' as const, sku: `${finalSlug.slice(0, 8).toUpperCase()}-XXL`, stock_quantity: Number(stockXXL) || 0 },
+        { size: 'S' as const, sku: `${prefix}-${salt}-S`, stock_quantity: Number(stockS) || 0 },
+        { size: 'M' as const, sku: `${prefix}-${salt}-M`, stock_quantity: Number(stockM) || 0 },
+        { size: 'L' as const, sku: `${prefix}-${salt}-L`, stock_quantity: Number(stockL) || 0 },
+        { size: 'XL' as const, sku: `${prefix}-${salt}-XL`, stock_quantity: Number(stockXL) || 0 },
+        { size: 'XXL' as const, sku: `${prefix}-${salt}-XXL`, stock_quantity: Number(stockXXL) || 0 },
       ];
 
       const variants = rawVariants.filter((v) => v.stock_quantity > 0);
@@ -72,7 +77,7 @@ export default function NewProductClientForm({
         base_price: Number(basePrice),
         weight_grams: Number(weight),
         is_active: true,
-        variants: variants.length > 0 ? variants : [{ size: 'L', sku: `${finalSlug.slice(0, 8).toUpperCase()}-L`, stock_quantity: 10 }],
+        variants: variants.length > 0 ? variants : [{ size: 'L', sku: `${prefix}-${salt}-L`, stock_quantity: 10 }],
         images: [{ url: imageUrl, is_primary: true }],
       });
 
@@ -206,7 +211,7 @@ export default function NewProductClientForm({
             min={0}
             value={basePrice}
             onChange={(e) => setBasePrice(Number(e.target.value))}
-            className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all"
+            className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
         </div>
         <div>
@@ -219,50 +224,18 @@ export default function NewProductClientForm({
             min={0}
             value={weight}
             onChange={(e) => setWeight(Number(e.target.value))}
-            className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all"
+            className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
         </div>
       </div>
 
-      {/* Image URL & Presets with Live Preview */}
-      <div>
-        <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-          URL Gambar Utama
-        </label>
-        <div className="flex gap-4 items-center">
-          <input
-            type="text"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="/images/merch/... atau URL eksternal"
-            className="flex-1 bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all"
-          />
-          {imageUrl && (
-            <div className="w-12 h-12 rounded-lg bg-zinc-900 border border-white/15 overflow-hidden shrink-0 flex items-center justify-center">
-              <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
-            </div>
-          )}
-        </div>
-
-        {/* Preset Selector */}
-        <div className="flex flex-wrap items-center gap-2 mt-2.5">
-          <span className="text-[10px] text-[#F4EBD9]/40 font-mono">Preset Koleksi:</span>
-          {presets.map((item) => (
-            <button
-              key={item.url}
-              type="button"
-              onClick={() => setImageUrl(item.url)}
-              className={`text-[10px] font-mono px-2.5 py-1 rounded-md border transition-all cursor-pointer ${
-                imageUrl === item.url
-                  ? 'bg-[#D97706]/20 border-[#D97706] text-[#D97706] font-bold'
-                  : 'bg-white/[0.04] border-white/10 text-[#F4EBD9]/70 hover:bg-white/10 hover:text-[#F4EBD9]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Image Uploader & Presets with Live Preview */}
+      <ProductImageUploader
+        value={imageUrl}
+        onChange={setImageUrl}
+        presets={presets}
+        label="Foto / Gambar Kaos Merchandise"
+      />
 
       {/* Stock Matrix per Size */}
       <fieldset className="border border-white/10 rounded-xl p-4 bg-black/30 space-y-3">
@@ -277,7 +250,7 @@ export default function NewProductClientForm({
               min={0}
               value={stockS}
               onChange={(e) => setStockS(Number(e.target.value))}
-              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none"
+              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <div className="p-2.5 rounded-lg bg-zinc-950 border border-white/05 text-center">
@@ -287,7 +260,7 @@ export default function NewProductClientForm({
               min={0}
               value={stockM}
               onChange={(e) => setStockM(Number(e.target.value))}
-              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none"
+              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <div className="p-2.5 rounded-lg bg-zinc-950 border border-white/05 text-center">
@@ -297,7 +270,7 @@ export default function NewProductClientForm({
               min={0}
               value={stockL}
               onChange={(e) => setStockL(Number(e.target.value))}
-              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none"
+              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <div className="p-2.5 rounded-lg bg-zinc-950 border border-white/05 text-center">
@@ -307,7 +280,7 @@ export default function NewProductClientForm({
               min={0}
               value={stockXL}
               onChange={(e) => setStockXL(Number(e.target.value))}
-              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none"
+              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <div className="p-2.5 rounded-lg bg-zinc-950 border border-white/05 text-center">
@@ -317,7 +290,7 @@ export default function NewProductClientForm({
               min={0}
               value={stockXXL}
               onChange={(e) => setStockXXL(Number(e.target.value))}
-              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none"
+              className="w-full text-center bg-black border border-white/15 focus:border-[#D97706] p-1.5 text-xs text-[#F4EBD9] font-bold rounded outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
         </div>
