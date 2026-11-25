@@ -116,7 +116,7 @@ CREATE TABLE public.orders (
 CREATE TABLE public.order_items (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     order_id uuid REFERENCES public.orders(id) ON DELETE CASCADE,
-    variant_id uuid REFERENCES public.product_variants(id),
+    variant_id uuid REFERENCES public.product_variants(id) ON DELETE SET NULL,
     product_title text NOT NULL,
     product_size public.shirt_size NOT NULL,
     price_at_purchase bigint NOT NULL,

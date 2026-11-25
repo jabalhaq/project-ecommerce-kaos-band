@@ -250,10 +250,10 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
           </div>
           <div>
             <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#F4EBD9]">
-              Alamat Pengiriman
+              Shipping Address
             </h2>
             <p className="text-[11px] font-mono text-[#F4EBD9]/50 uppercase tracking-wider">
-              Destinasi Pengiriman Paket Merchandise
+              Merchandise Delivery Destination
             </p>
           </div>
         </div>
@@ -266,20 +266,20 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-[11px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-            Nama Penerima *
+            Recipient Name *
           </label>
           <input
             type="text"
             required
             value={receiverName}
             onChange={(e) => setReceiverName(e.target.value)}
-            placeholder="Contoh: Budi Santoso"
+            placeholder="e.g. John Doe"
             className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all placeholder:text-[#F4EBD9]/25"
           />
         </div>
         <div>
           <label className="block text-[11px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-            Nomor Telepon / WhatsApp *
+            Phone / WhatsApp Number *
           </label>
           <input
             type="tel"
@@ -295,14 +295,14 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
       {/* Street Address */}
       <div>
         <label className="block text-[11px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-          Alamat Lengkap (Jalan, RT/RW, No. Rumah / Patokan) *
+          Full Street Address (Street, House No. / Landmark) *
         </label>
         <textarea
           rows={3}
           required
           value={street}
           onChange={(e) => setStreet(e.target.value)}
-          placeholder="Jl. Anggrek No. 24, RT 03 / RW 05, Kelurahan Gandaria (Pagar Hitam samping bengkel)"
+          placeholder="Jl. Anggrek No. 24, RT 03 / RW 05, Gandaria (Black gate next to workshop)"
           className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all placeholder:text-[#F4EBD9]/25 resize-none"
         />
       </div>
@@ -312,7 +312,7 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
         {/* 1. Province Dropdown */}
         <div>
           <label className="block text-[11px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5 flex items-center justify-between">
-            <span>Provinsi *</span>
+            <span>Province *</span>
             {loadingProvinces && <Loader2 className="h-3 w-3 animate-spin text-[#D97706]" />}
           </label>
           <select
@@ -321,7 +321,7 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
             className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all cursor-pointer"
           >
             <option value="" className="bg-[#121212] text-[#F4EBD9]/50">
-              -- Pilih Provinsi ({provinces.length} Tersedia) --
+              -- Select Province ({provinces.length} Available) --
             </option>
             {provinces.map((p) => (
               <option key={p.id} value={p.id} className="bg-[#121212] text-[#F4EBD9]">
@@ -334,7 +334,7 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
         {/* 2. City Dropdown */}
         <div>
           <label className="block text-[11px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5 flex items-center justify-between">
-            <span>Kota / Kabupaten *</span>
+            <span>City / Regency *</span>
             {loadingCities && <Loader2 className="h-3 w-3 animate-spin text-[#D97706]" />}
           </label>
           <select
@@ -345,10 +345,10 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
           >
             <option value="" className="bg-[#121212] text-[#F4EBD9]/50">
               {!selectedProvinceId
-                ? 'Pilih Provinsi Dahulu'
+                ? 'Select Province First'
                 : cities.length > 0
-                  ? `-- Pilih Kota / Kabupaten (${cities.length}) --`
-                  : 'Memuat Kota...'}
+                  ? `-- Select City / Regency (${cities.length}) --`
+                  : 'Loading Cities...'}
             </option>
             {cities.map((c) => (
               <option key={c.id} value={c.id} className="bg-[#121212] text-[#F4EBD9]">
@@ -361,7 +361,7 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
         {/* 3. Subdistrict Dropdown */}
         <div>
           <label className="block text-[11px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5 flex items-center justify-between">
-            <span>Kecamatan *</span>
+            <span>Subdistrict *</span>
             {loadingSubdistricts && <Loader2 className="h-3 w-3 animate-spin text-[#D97706]" />}
           </label>
           {manualSubdistrict ? (
@@ -369,7 +369,7 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
               type="text"
               value={customSubdistrictText}
               onChange={(e) => setCustomSubdistrictText(e.target.value)}
-              placeholder="Ketik nama kecamatan"
+              placeholder="Enter subdistrict name"
               className="w-full bg-black/50 border border-[#D97706]/70 focus:border-[#D97706] text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all"
             />
           ) : (
@@ -381,10 +381,10 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
             >
               <option value="" className="bg-[#121212] text-[#F4EBD9]/50">
                 {!selectedCityId
-                  ? 'Pilih Kota Dahulu'
+                  ? 'Select City First'
                   : subdistricts.length > 0
-                    ? `-- Pilih Kecamatan (${subdistricts.length}) --`
-                    : 'Memuat Kecamatan...'}
+                    ? `-- Select Subdistrict (${subdistricts.length}) --`
+                    : 'Loading Subdistricts...'}
               </option>
               {subdistricts.map((s) => (
                 <option key={s.id} value={s.id} className="bg-[#121212] text-[#F4EBD9]">
@@ -400,14 +400,14 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
         <div>
           <label className="block text-[11px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-            Kode Pos *
+            Postal Code *
           </label>
           <input
             type="text"
             required
             value={postalCode}
             onChange={(e) => setPostalCode(e.target.value)}
-            placeholder="Contoh: 12110"
+            placeholder="e.g. 12110"
             maxLength={6}
             className="w-full sm:w-1/2 bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all placeholder:text-[#F4EBD9]/25"
           />
@@ -422,8 +422,8 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
             <Sparkles className="h-3.5 w-3.5" />
             <span>
               {manualSubdistrict
-                ? 'Gunakan daftar kecamatan standar'
-                : 'Kecamatan tidak ada? Ketik manual'}
+                ? 'Use standard subdistrict list'
+                : 'Subdistrict missing? Type manually'}
             </span>
           </button>
         </div>
@@ -439,7 +439,7 @@ export default function AddressForm({ value, onChange }: AddressFormProps) {
             className="w-4 h-4 rounded bg-black/60 border border-white/20 accent-[#D97706] cursor-pointer"
           />
           <span className="text-xs font-mono text-[#F4EBD9]/70 group-hover:text-[#F4EBD9] transition-colors">
-            Simpan alamat ini sebagai alamat pengiriman utama saya
+            Save this as my primary shipping address
           </span>
         </label>
       </div>

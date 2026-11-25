@@ -136,7 +136,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
       if (res.error) throw new Error(res.error);
       router.refresh();
     } catch (err: any) {
-      alert(err.message || 'Gagal memperbarui status order');
+      alert(err.message || 'Failed to update order status');
     } finally {
       setActionLoading(false);
     }
@@ -165,7 +165,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
       setTrackingModalOrder(null);
       router.refresh();
     } catch (err: any) {
-      alert(err.message || 'Gagal menyimpan nomor resi');
+      alert(err.message || 'Failed to save tracking number');
     } finally {
       setActionLoading(false);
     }
@@ -182,7 +182,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
       setDeleteOrderTarget(null);
       router.refresh();
     } catch (err: any) {
-      alert(err.message || 'Gagal menghapus pesanan');
+      alert(err.message || 'Failed to delete order');
     } finally {
       setActionLoading(false);
     }
@@ -198,7 +198,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F4EBD9]/40" />
             <input
               type="text"
-              placeholder="Cari ID order, nama, atau no resi..."
+              placeholder="Search order ID, customer, or tracking..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-4 py-2 bg-black/60 border border-white/10 hover:border-white/20 focus:border-[#D97706] rounded-xl text-xs font-mono text-[#F4EBD9] outline-none transition-all placeholder:text-[#F4EBD9]/30"
@@ -219,17 +219,17 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="w-full sm:w-auto bg-black/60 border border-white/10 text-[#F4EBD9] px-3.5 py-2 rounded-xl text-xs font-mono outline-none focus:border-[#D97706]"
           >
-            <option value="ALL">Semua Status Pesanan</option>
-            <option value="PAID">Paid (Lunas)</option>
+            <option value="ALL">All Order Statuses</option>
+            <option value="PAID">Paid</option>
             <option value="PROCESSING">Processing</option>
-            <option value="SHIPPED">Shipped (Dalam Pengiriman)</option>
+            <option value="SHIPPED">Shipped (In Transit)</option>
             <option value="PENDING_PAYMENT">Pending Payment</option>
             <option value="CANCELLED">Cancelled</option>
           </select>
         </div>
 
         <div className="text-[11px] font-mono text-[#F4EBD9]/50">
-          Total: <span className="text-[#D97706] font-bold">{filteredOrders.length}</span> pesanan
+          Total: <span className="text-[#D97706] font-bold">{filteredOrders.length}</span> orders
         </div>
       </div>
 
@@ -237,9 +237,9 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
       {filteredOrders.length === 0 ? (
         <div className="p-16 text-center rounded-2xl bg-[#0e0e0e] border border-[#F4EBD9]/10 shadow-2xl">
           <ShoppingBag className="w-12 h-12 text-[#D97706]/40 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-[#F4EBD9]">Tidak ada pesanan ditemukan</h3>
+          <h3 className="text-lg font-bold text-[#F4EBD9]">No orders found</h3>
           <p className="text-xs text-[#F4EBD9]/60 font-mono mt-1 mb-4">
-            Pesanan dari customer etalase akan otomatis masuk ke sini saat checkout.
+            Customer checkout orders from the storefront will appear here automatically.
           </p>
           {searchTerm || statusFilter !== 'ALL' ? (
             <button
@@ -258,13 +258,13 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
           <table className="min-w-full divide-y divide-[#F4EBD9]/10">
             <thead className="bg-zinc-950/90 text-[#F4EBD9]/70 text-[11px] font-mono uppercase tracking-wider">
               <tr>
-                <th className="py-4 px-4 text-left">Ref Order</th>
+                <th className="py-4 px-4 text-left">Order Ref</th>
                 <th className="py-4 px-4 text-left">Customer</th>
                 <th className="py-4 px-4 text-left">Status</th>
-                <th className="py-4 px-4 text-left">Metode Bayar</th>
-                <th className="py-4 px-4 text-left">Total Nilai</th>
-                <th className="py-4 px-4 text-left">Kurir & No. Resi</th>
-                <th className="py-4 px-4 text-right">Kelola & Aksi</th>
+                <th className="py-4 px-4 text-left">Payment</th>
+                <th className="py-4 px-4 text-left">Total</th>
+                <th className="py-4 px-4 text-left">Courier &amp; Tracking</th>
+                <th className="py-4 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F4EBD9]/08 text-xs font-mono">
@@ -276,7 +276,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                       #{o.order_number || o.id.slice(0, 8)}
                     </span>
                     <span className="text-[10px] text-[#F4EBD9]/40 block">
-                      {new Date(o.created_at).toLocaleDateString('id-ID', {
+                      {new Date(o.created_at).toLocaleDateString('en-US', {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -290,7 +290,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                       {o.profiles?.full_name || 'Collector #' + (o.user_id ? o.user_id.slice(0, 6) : 'Guest')}
                     </div>
                     <div className="text-[10px] text-[#D97706] font-mono mt-0.5">
-                      {o.order_items?.length || 0} kaos dipesan
+                      {o.order_items?.length || 0} {(o.order_items?.length || 0) === 1 ? 'item' : 'items'} ordered
                     </div>
                   </td>
 
@@ -302,7 +302,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                         value={o.status}
                         onChange={(e) => handleQuickStatusChange(o.id, e.target.value)}
                         className="bg-black/50 border border-white/10 hover:border-white/20 text-[#F4EBD9]/80 text-[10px] p-1 rounded outline-none cursor-pointer"
-                        title="Ubah status pesanan langsung"
+                        title="Update order status directly"
                       >
                         <option value="PENDING_PAYMENT">Pending</option>
                         <option value="PAID">Paid</option>
@@ -339,7 +339,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                             {o.tracking_number}
                           </span>
                           <span className="text-[10px] text-[#F4EBD9]/40 uppercase">
-                            {o.shipping_courier || 'Kurir'}
+                            {o.shipping_courier || 'Courier'}
                           </span>
                         </div>
                       </div>
@@ -348,7 +348,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                         onClick={() => handleOpenTracking(o)}
                         className="text-[10px] px-2 py-0.5 rounded bg-white/[0.04] hover:bg-[#D97706]/15 hover:text-[#D97706] border border-white/10 text-[#F4EBD9]/60 transition-colors"
                       >
-                        + Input No. Resi
+                        + Add Tracking
                       </button>
                     )}
                   </td>
@@ -359,7 +359,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                       {/* View Detail Modal */}
                       <button
                         onClick={() => setDetailOrder(o)}
-                        title="Lihat Detail & Invoice"
+                        title="View Details & Invoice"
                         className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 text-[#F4EBD9]/70 hover:text-[#F4EBD9] border border-white/05 transition-colors"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -368,7 +368,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                       {/* Edit Tracking Waybill */}
                       <button
                         onClick={() => handleOpenTracking(o)}
-                        title="Update Nomor Resi Pengiriman"
+                        title="Update Shipping Tracking Number"
                         className="p-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/20 transition-colors"
                       >
                         <Truck className="w-3.5 h-3.5" />
@@ -377,7 +377,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                       {/* Delete / Cancel Order */}
                       <button
                         onClick={() => setDeleteOrderTarget(o)}
-                        title="Hapus / Batalkan Pesanan"
+                        title="Delete / Cancel Order"
                         className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -406,7 +406,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
 
             <div className="flex items-center gap-2 text-xs font-mono text-[#D97706] uppercase tracking-wider mb-1">
               <ShoppingBag className="w-4 h-4" />
-              <span>Detail Order Fulfillment</span>
+              <span>Order Fulfillment Details</span>
             </div>
             <h2 className="text-xl font-black text-[#F4EBD9] font-[family-name:var(--font-playfair)] mb-4">
               Invoice #{detailOrder.order_number || detailOrder.id.slice(0, 8).toUpperCase()}
@@ -415,31 +415,31 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
             {/* Overview cards */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6 text-xs font-mono">
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
-                <span className="text-[10px] text-[#F4EBD9]/50 block">Status Order</span>
+                <span className="text-[10px] text-[#F4EBD9]/50 block">Order Status</span>
                 <div className="mt-1">{getStatusBadge(detailOrder.status)}</div>
               </div>
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
-                <span className="text-[10px] text-[#F4EBD9]/50 block">Total Transaksi</span>
+                <span className="text-[10px] text-[#F4EBD9]/50 block">Total Amount</span>
                 <span className="font-bold text-[#D97706] block mt-1">
                   {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(detailOrder.total_amount)}
                 </span>
               </div>
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
-                <span className="text-[10px] text-[#F4EBD9]/50 block">Metode Bayar</span>
+                <span className="text-[10px] text-[#F4EBD9]/50 block">Payment Method</span>
                 <span className="font-bold text-[#D97706] block mt-1 truncate">
                   {detailOrder.payment_token || 'QRIS'}
                 </span>
               </div>
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
-                <span className="text-[10px] text-[#F4EBD9]/50 block">Ekspedisi Kurir</span>
+                <span className="text-[10px] text-[#F4EBD9]/50 block">Shipping Courier</span>
                 <span className="font-bold text-[#F4EBD9] uppercase block mt-1 truncate">
                   {detailOrder.shipping_courier || 'Standard'}
                 </span>
               </div>
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
-                <span className="text-[10px] text-[#F4EBD9]/50 block">Tanggal Order</span>
+                <span className="text-[10px] text-[#F4EBD9]/50 block">Order Date</span>
                 <span className="font-bold text-[#F4EBD9] block mt-1">
-                  {new Date(detailOrder.created_at).toLocaleDateString('id-ID')}
+                  {new Date(detailOrder.created_at).toLocaleDateString('en-US')}
                 </span>
               </div>
             </div>
@@ -448,28 +448,28 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
             <div className="p-4 rounded-xl bg-black/40 border border-white/10 mb-6 space-y-2 text-xs font-mono">
               <div className="flex items-center gap-2 text-[#D97706] font-bold uppercase text-[11px]">
                 <User className="w-3.5 h-3.5" />
-                <span>Penerima & Pengiriman</span>
+                <span>Recipient &amp; Shipping</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#F4EBD9]/80 pt-1">
-                <div>Nama: <span className="font-bold text-[#F4EBD9]">{detailOrder.profiles?.full_name || 'Guest Collector'}</span></div>
-                <div>Telepon: <span className="font-bold text-[#F4EBD9]">{detailOrder.profiles?.phone || '-'}</span></div>
-                <div>No. Resi: <span className="font-bold text-sky-400 font-mono">{detailOrder.tracking_number || 'Belum diinput'}</span></div>
-                <div>Metode Bayar: <span className="font-bold text-[#D97706]">{detailOrder.payment_token || 'QRIS'}</span></div>
+                <div>Name: <span className="font-bold text-[#F4EBD9]">{detailOrder.profiles?.full_name || 'Guest Collector'}</span></div>
+                <div>Phone: <span className="font-bold text-[#F4EBD9]">{detailOrder.profiles?.phone || '-'}</span></div>
+                <div>Tracking No.: <span className="font-bold text-sky-400 font-mono">{detailOrder.tracking_number || 'Not entered'}</span></div>
+                <div>Payment Method: <span className="font-bold text-[#D97706]">{detailOrder.payment_token || 'QRIS'}</span></div>
               </div>
             </div>
 
             {/* Items Breakdown */}
             <h4 className="text-xs font-mono uppercase tracking-wider text-[#D97706] mb-2 font-bold flex items-center gap-1.5">
               <Package className="w-3.5 h-3.5" />
-              <span>Daftar Merchandise yang Dibeli</span>
+              <span>Ordered Merchandise Items</span>
             </h4>
             <div className="rounded-xl border border-white/10 overflow-hidden bg-black/40 mb-6">
               <table className="w-full text-xs font-mono">
                 <thead className="bg-white/[0.04] text-[#F4EBD9]/60 border-b border-white/05">
                   <tr>
-                    <th className="py-2.5 px-3 text-left">Produk</th>
+                    <th className="py-2.5 px-3 text-left">Product</th>
                     <th className="py-2.5 px-3 text-left">Size</th>
-                    <th className="py-2.5 px-3 text-right">Harga</th>
+                    <th className="py-2.5 px-3 text-right">Price</th>
                     <th className="py-2.5 px-3 text-right">Qty</th>
                     <th className="py-2.5 px-3 text-right">Subtotal</th>
                   </tr>
@@ -494,7 +494,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                   ) : (
                     <tr>
                       <td colSpan={5} className="py-4 text-center text-[#F4EBD9]/40">
-                        Tidak ada item terinci.
+                        No itemized products found.
                       </td>
                     </tr>
                   )}
@@ -505,7 +505,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
             {/* Quick Actions in Detail */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-white/10">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-[#F4EBD9]/60">Ubah Status:</span>
+                <span className="text-xs font-mono text-[#F4EBD9]/60">Update Status:</span>
                 <select
                   value={detailOrder.status}
                   onChange={(e) => {
@@ -531,13 +531,13 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                   }}
                   className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold transition-colors"
                 >
-                  Update Resi
+                  Update Tracking
                 </button>
                 <button
                   onClick={() => setDetailOrder(null)}
                   className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F4EBD9] font-mono text-xs transition-colors"
                 >
-                  Tutup
+                  Close
                 </button>
               </div>
             </div>
@@ -560,7 +560,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
 
             <div className="flex items-center gap-2 text-xs font-mono text-sky-400 uppercase tracking-wider mb-1 font-bold">
               <Truck className="w-4 h-4" />
-              <span>Input Resi Pengiriman</span>
+              <span>Enter Shipping Tracking</span>
             </div>
             <h3 className="text-base font-bold text-[#F4EBD9] mb-4">
               Order #{trackingModalOrder.id.slice(0, 8).toUpperCase()}
@@ -569,7 +569,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
             <form onSubmit={handleSaveTracking} className="space-y-4 text-xs font-mono">
               <div>
                 <label className="block text-[#F4EBD9]/70 uppercase tracking-wider mb-1">
-                  Ekspedisi Kurir
+                  Shipping Courier
                 </label>
                 <select
                   value={courierInput}
@@ -587,7 +587,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
 
               <div>
                 <label className="block text-[#F4EBD9]/70 uppercase tracking-wider mb-1">
-                  Nomor Resi / Waybill <span className="text-sky-400">*</span>
+                  Tracking Number / Waybill <span className="text-sky-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -600,7 +600,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
               </div>
 
               <div className="p-3 rounded-lg bg-sky-500/10 border border-sky-500/20 text-[11px] text-sky-300 leading-relaxed">
-                Menyimpan nomor resi akan otomatis mengubah status order menjadi <span className="font-bold underline">SHIPPED</span>.
+                Saving the tracking number will automatically update the order status to <span className="font-bold underline">SHIPPED</span>.
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-white/10">
@@ -609,14 +609,14 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                   onClick={() => setTrackingModalOrder(null)}
                   className="px-4 py-2 rounded-xl bg-white/10 text-[#F4EBD9] hover:bg-white/20"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
                   className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black uppercase tracking-wider disabled:opacity-50"
                 >
-                  {actionLoading ? 'Menyimpan...' : 'Simpan Resi'}
+                  {actionLoading ? 'Saving...' : 'Save Tracking'}
                 </button>
               </div>
             </form>
@@ -635,10 +635,10 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
             </div>
 
             <h3 className="text-lg font-bold text-[#F4EBD9] mb-2 font-[family-name:var(--font-playfair)]">
-              Hapus / Batalkan Order?
+              Delete / Cancel Order?
             </h3>
             <p className="text-xs font-mono text-[#F4EBD9]/60 leading-relaxed mb-6">
-              Pesanan #{deleteOrderTarget.id.slice(0, 8).toUpperCase()} senilai {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(deleteOrderTarget.total_amount)} akan dihapus dari riwayat transaksi.
+              Order #{deleteOrderTarget.id.slice(0, 8).toUpperCase()} totaling {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(deleteOrderTarget.total_amount)} will be permanently deleted from transaction history.
             </p>
 
             <div className="flex items-center justify-center gap-3">
@@ -647,7 +647,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                 onClick={() => setDeleteOrderTarget(null)}
                 className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#F4EBD9] text-xs font-mono transition-colors"
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="button"
@@ -655,7 +655,7 @@ export default function OrderManager({ initialOrders }: OrderManagerProps) {
                 onClick={handleConfirmDeleteOrder}
                 className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50"
               >
-                {actionLoading ? 'Menghapus...' : 'Ya, Hapus'}
+                {actionLoading ? 'Deleting...' : 'Yes, Delete'}
               </button>
             </div>
           </div>

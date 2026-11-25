@@ -52,7 +52,7 @@ export default function NewProductPage() {
       <Suspense
         fallback={
           <div className="p-16 text-center text-[#F4EBD9]/60 font-mono text-xs uppercase tracking-widest animate-pulse">
-            Memuat form merchandise...
+            Loading merchandise form...
           </div>
         }
       >

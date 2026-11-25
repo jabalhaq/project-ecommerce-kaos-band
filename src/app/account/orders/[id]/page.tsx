@@ -42,11 +42,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const orderRaw = await getOrder(id);
   const order = orderRaw as any;
   if (!order) {
-    return { title: 'Pesanan Tidak Ditemukan | SALAH SKENA' };
+    return { title: 'Order Not Found | SALAH SKENA' };
   }
   return {
-    title: `Pesanan #${order.order_number || order.id || id} – SALAH SKENA`,
-    description: `Rincian reservasi pesanan #${order.order_number || order.id || id}`,
+    title: `Order #${order.order_number || order.id || id} – SALAH SKENA`,
+    description: `Order reservation details #${order.order_number || order.id || id}`,
   };
 }
 
@@ -65,11 +65,11 @@ async function OrderContent({ id }: { id: string }) {
   };
 
   const statusLabels: Record<string, string> = {
-    PENDING_PAYMENT: 'Menunggu Pembayaran',
-    PAID: 'Pembayaran Diterima',
-    SHIPPED: 'Sedang Dikirim',
-    COMPLETED: 'Selesai',
-    CANCELLED: 'Dibatalkan',
+    PENDING_PAYMENT: 'Pending Payment',
+    PAID: 'Payment Received',
+    SHIPPED: 'In Transit',
+    COMPLETED: 'Completed',
+    CANCELLED: 'Cancelled',
   };
 
   function formatIDR(amount: number) {
@@ -87,7 +87,7 @@ async function OrderContent({ id }: { id: string }) {
           className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#F4EBD9]/60 hover:text-[#D97706] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Kembali ke Katalog
+          Back to Catalog
         </Link>
         <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider ${statusColors[order.status] ?? 'bg-[#F4EBD9]/10 text-[#F4EBD9]'}`}>
           {order.status === 'PAID' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
@@ -97,19 +97,19 @@ async function OrderContent({ id }: { id: string }) {
 
       {/* Header */}
       <div className="border-b border-[#F4EBD9]/10 pb-6">
-        <p className="text-xs font-mono uppercase tracking-widest text-[#D97706] mb-1">Bukti Reservasi Pesanan</p>
+        <p className="text-xs font-mono uppercase tracking-widest text-[#D97706] mb-1">Order Reservation Receipt</p>
         <h1 className="font-[family-name:var(--font-playfair)] text-3xl font-bold text-[#F4EBD9]">
-          Pesanan #{orderNumber}
+          Order #{orderNumber}
         </h1>
         <p className="text-xs text-[#F4EBD9]/50 mt-1">
-          Dibuat pada {new Date(order.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })} WIB
+          Placed on {new Date(order.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
         </p>
       </div>
 
       {/* Order Items */}
       <section className="border border-[#F4EBD9]/10 bg-zinc-900/40 p-6 rounded-none">
         <h2 className="font-[family-name:var(--font-playfair)] text-xl text-[#F4EBD9] mb-4">
-          Daftar Kaos yang Dipesan
+          Ordered Items
         </h2>
         <ul className="divide-y divide-[#F4EBD9]/05 space-y-4">
           {(order.order_items || []).map((item: any) => {
@@ -130,7 +130,7 @@ async function OrderContent({ id }: { id: string }) {
                 <div className="flex-1">
                   <p className="font-[family-name:var(--font-playfair)] text-[#F4EBD9] font-medium">{item.product_title}</p>
                   <p className="text-xs text-[#F4EBD9]/60 font-mono mt-0.5">
-                    Jumlah: {item.quantity} | Ukuran: {item.product_size}
+                    Qty: {item.quantity} | Size: {item.product_size}
                   </p>
                 </div>
                 <p className="font-bold font-mono text-[#D97706]">
@@ -144,17 +144,17 @@ async function OrderContent({ id }: { id: string }) {
 
       {/* Financial Summary */}
       <section className="border border-[#F4EBD9]/10 bg-zinc-900/40 p-6 space-y-3">
-        <h2 className="font-[family-name:var(--font-playfair)] text-xl text-[#F4EBD9] mb-2">Rincian Pembayaran</h2>
+        <h2 className="font-[family-name:var(--font-playfair)] text-xl text-[#F4EBD9] mb-2">Payment Breakdown</h2>
         <div className="flex justify-between text-sm text-[#F4EBD9]/70">
-          <span>Subtotal Kaos</span>
+          <span>Items Subtotal</span>
           <span className="font-mono">{formatIDR(order.total_amount - (order.shipping_cost || 0))}</span>
         </div>
         <div className="flex justify-between text-sm text-[#F4EBD9]/70">
-          <span>Ongkos Kirim ({order.shipping_courier || 'Kurir'} {order.shipping_service || 'Reguler'})</span>
+          <span>Shipping Fee ({order.shipping_courier || 'Courier'} {order.shipping_service || 'Regular'})</span>
           <span className="font-mono">{formatIDR(order.shipping_cost || 0)}</span>
         </div>
         <div className="border-t border-[#F4EBD9]/10 pt-3 flex justify-between font-bold text-[#D97706]">
-          <span className="font-mono uppercase text-sm">Total Tagihan</span>
+          <span className="font-mono uppercase text-sm">Total Amount</span>
           <span className="font-mono text-lg">{formatIDR(order.total_amount)}</span>
         </div>
       </section>
@@ -162,7 +162,7 @@ async function OrderContent({ id }: { id: string }) {
       {/* Tracking info if available */}
       {order.tracking_number && (
         <section className="border border-[#F4EBD9]/10 bg-zinc-900/40 p-6">
-          <h2 className="font-[family-name:var(--font-playfair)] text-xl text-[#F4EBD9] mb-2">Nomor Resi Pengiriman</h2>
+          <h2 className="font-[family-name:var(--font-playfair)] text-xl text-[#F4EBD9] mb-2">Tracking Number</h2>
           <p className="text-[#F4EBD9]/80 font-mono tracking-wider">{order.tracking_number}</p>
         </section>
       )}
@@ -173,7 +173,7 @@ async function OrderContent({ id }: { id: string }) {
 export default async function OrderDetailPage({ params }: { params: Promise<Params> }) {
   const { id } = await params;
   return (
-    <Suspense fallback={<div className="max-w-4xl mx-auto px-6 py-12 text-[#F4EBD9]/60 font-mono">Memuat data pesanan...</div>}>
+    <Suspense fallback={<div className="max-w-4xl mx-auto px-6 py-12 text-[#F4EBD9]/60 font-mono">Loading order details...</div>}>
       <OrderContent id={id} />
     </Suspense>
   );

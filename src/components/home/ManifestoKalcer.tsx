@@ -32,7 +32,7 @@ export default function ManifestoKalcer() {
             </span>
           </div>
           <span className="font-mono text-xs text-[#F4EBD9]/40 tracking-widest hidden sm:inline">
-            EST. 1994 • BANDUNG // JAKARTA // TOKYO
+            EST. 2026 • BEKASI // JAKARTA
           </span>
         </div>
 

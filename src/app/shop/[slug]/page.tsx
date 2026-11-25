@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import AddToCartButton from '@/components/AddToCartButton';
 import { Disc, ArrowLeft, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
+import { detectProductSizeCategory } from '@/lib/size-charts';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -143,6 +144,13 @@ async function ProductContent({ slug }: { slug: string }) {
     product.product_images?.filter((img: any) => img.image_url !== primaryImage) || [];
 
   const genreName = product.genres?.name || product.genre?.name || 'Underground';
+  const categoryObj = product.categories || product.category || null;
+  const isAccessory =
+    detectProductSizeCategory({
+      categoryName: categoryObj?.name,
+      categorySlug: categoryObj?.slug,
+      title: product.title,
+    }) === 'ACCESSORIES';
 
   return (
     <div className="space-y-8">
@@ -220,7 +228,9 @@ async function ProductContent({ slug }: { slug: string }) {
 
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 text-xs sm:text-sm text-[#F4EBD9]/80 leading-relaxed font-sans">
             {product.description ||
-              'Crafted from heavyweight combed cotton with authentic vintage wash and distressed finish.'}
+              (isAccessory
+                ? 'Handcrafted archival accessory engineered for comfort, durability, and underground street utility.'
+                : 'Crafted from heavyweight combed cotton with authentic vintage wash and distressed finish.')}
           </div>
 
           {/* Size Selector & Add to Cart Component */}
@@ -231,15 +241,17 @@ async function ProductContent({ slug }: { slug: string }) {
               base_price: product.base_price,
               images: [primaryImage],
               variants: product.product_variants || [],
+              category: categoryObj,
             }}
             inventory={product.product_variants || []}
+            category={categoryObj}
           />
 
           {/* Guarantee Badges */}
           <div className="pt-6 border-t border-white/10 grid grid-cols-3 gap-3 text-center text-[10px] font-mono text-[#F4EBD9]/60">
             <div className="p-3 rounded-xl bg-black/40 border border-white/05 flex flex-col items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#D97706]" />
-              <span>Authentic Screenprint</span>
+              <span>{isAccessory ? 'Custom Craftsmanship' : 'Authentic Screenprint'}</span>
             </div>
             <div className="p-3 rounded-xl bg-black/40 border border-white/05 flex flex-col items-center gap-1.5">
               <Truck className="w-4 h-4 text-[#D97706]" />
@@ -247,7 +259,7 @@ async function ProductContent({ slug }: { slug: string }) {
             </div>
             <div className="p-3 rounded-xl bg-black/40 border border-white/05 flex flex-col items-center gap-1.5">
               <RefreshCw className="w-4 h-4 text-[#D97706]" />
-              <span>Heavyweight 240 GSM</span>
+              <span>{isAccessory ? 'Archival Fit S–L' : 'Heavyweight 240 GSM'}</span>
             </div>
           </div>
         </div>

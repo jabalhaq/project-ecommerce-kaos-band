@@ -1,21 +1,38 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence, type PanInfo } from 'framer-motion';
 import {
   Volume2,
   VolumeX,
   Sparkles,
   ArrowUpRight,
   Flame,
+  ChevronLeft,
+  ChevronRight,
+  MoveHorizontal,
 } from 'lucide-react';
+import type { ProductWithRelations } from '@/types/database';
 
-const VAULT_ITEMS = [
+interface VaultDisplayItem {
+  id: string;
+  shortName: string;
+  title: string;
+  spec: string;
+  catNo: string;
+  edition: string;
+  price: string;
+  slug: string;
+  image: string;
+  tag: string;
+  origin: 'IMPORT' | 'IN_HOUSE';
+}
+
+const FALLBACK_VAULT_ITEMS: VaultDisplayItem[] = [
   {
     id: 'ravens',
-    label: '01 // TEE',
     shortName: "Midnight Ravens '94",
     title: "Midnight Ravens '94 World Tour Heavyweight Tee",
     spec: '240 GSM HEAVY COTTON // ACID WASH',
@@ -26,11 +43,9 @@ const VAULT_ITEMS = [
     image: '/images/merch/midnight-ravens-tee.jpg',
     tag: 'IMPORT VINTAGE',
     origin: 'IMPORT',
-    rpm: 'ARCHIVE GRADE // SINGLE STITCH',
   },
   {
     id: 'vinyl',
-    label: '02 // WAX',
     shortName: 'Black Velvet 180g',
     title: 'Black Velvet Revolution: The Nocturnal Hours',
     spec: '180G VIRGIN WAX // DOUBLE GATEFOLD',
@@ -41,11 +56,9 @@ const VAULT_ITEMS = [
     image: '/images/merch/black-velvet-vinyl.jpg',
     tag: 'ANALOG MASTER',
     origin: 'IMPORT',
-    rpm: '33⅓ RPM AUDIOPHILE CUT',
   },
   {
     id: 'static',
-    label: '03 // ACID',
     shortName: 'Static Wraith',
     title: 'Static Wraith "Feed The Noise" Acid-Wash Tee',
     spec: '240 GSM HEAVY COTTON // DISTRESSED PRINT',
@@ -56,16 +69,133 @@ const VAULT_ITEMS = [
     image: '/images/merch/static-wraith-tee.jpg',
     tag: 'IN-HOUSE MERCH',
     origin: 'IN_HOUSE',
-    rpm: 'BOXY STREETWEAR FIT',
   },
 ];
 
-export default function HeroKalcer() {
+const sleeveVariants = {
+  enter: (dir: number) => ({
+    opacity: 0,
+    x: dir > 0 ? 64 : -64,
+    scale: 0.94,
+    rotate: dir > 0 ? 3 : -3,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+    rotate: 0,
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: dir > 0 ? -64 : 64,
+    scale: 0.94,
+    rotate: dir > 0 ? -3 : 3,
+  }),
+};
+
+function formatIDR(amount: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+  }).format(amount);
+}
+
+interface HeroKalcerProps {
+  products?: ProductWithRelations[];
+}
+
+export default function HeroKalcer({ products = [] }: HeroKalcerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const activeItem = VAULT_ITEMS[activeIndex];
+  const items = useMemo<VaultDisplayItem[]>(() => {
+    if (!products || products.length === 0) {
+      return FALLBACK_VAULT_ITEMS;
+    }
+
+    return products.map((product, idx) => {
+      const sortedImages = [...(product.product_images ?? [])].sort((a, b) => {
+        if (a.is_primary && !b.is_primary) return -1;
+        if (!a.is_primary && b.is_primary) return 1;
+        return (a.display_order ?? 0) - (b.display_order ?? 0);
+      });
+
+      const primaryImage =
+        sortedImages[0]?.image_url || '/images/merch/midnight-ravens-tee.jpg';
+      const sku =
+        product.product_variants?.find((v) => v.sku)?.sku ||
+        `ARC-${String(idx + 1).padStart(2, '0')}`;
+      const genreLabel = product.genre?.name?.toUpperCase() || 'ANALOG ARCHIVE';
+      const categoryLabel = product.category?.name?.toUpperCase() || 'MERCH';
+      const isImport = product.origin_type === 'IMPORT';
+
+      return {
+        id: product.id,
+        shortName: product.title,
+        title: product.title,
+        spec: `${genreLabel} // ${product.weight_grams || 240}G ${categoryLabel}`,
+        catNo: sku,
+        edition: isImport ? 'IMPORT ARCHIVE EDITION' : 'IN-HOUSE CUSTOM DROP',
+        price: formatIDR(product.base_price),
+        slug: product.slug,
+        image: primaryImage,
+        tag: isImport ? 'IMPORT VINTAGE' : 'IN-HOUSE MERCH',
+        origin: isImport ? 'IMPORT' : 'IN_HOUSE',
+      };
+    });
+  }, [products]);
+
+  const safeIndex = activeIndex < items.length ? activeIndex : 0;
+  const activeItem = items[safeIndex] ?? FALLBACK_VAULT_ITEMS[0];
+
+  const handleNext = useCallback(() => {
+    if (items.length <= 1) return;
+    setDirection(1);
+    setActiveIndex((prev) => (prev + 1) % items.length);
+  }, [items.length]);
+
+  const handlePrev = useCallback(() => {
+    if (items.length <= 1) return;
+    setDirection(-1);
+    setActiveIndex((prev) => (prev - 1 + items.length) % items.length);
+  }, [items.length]);
+
+  const handleSelectIndex = useCallback(
+    (idx: number) => {
+      if (idx === safeIndex || idx < 0 || idx >= items.length) return;
+      setDirection(idx > safeIndex ? 1 : -1);
+      setActiveIndex(idx);
+    },
+    [items.length, safeIndex]
+  );
+
+  // Auto-advance every 2 seconds unless user hovers with mouse or actively swipes
+  useEffect(() => {
+    if (items.length <= 1 || isHovered || isDragging) return;
+
+    const timer = setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % items.length);
+    }, 2000);
+
+    return () => clearInterval(timer);
+  }, [items.length, safeIndex, isHovered, isDragging]);
+
+  const handleSleeveDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    setIsDragging(false);
+    if (items.length <= 1) return;
+
+    if (info.offset.x < -35 || info.velocity.x < -280) {
+      handleNext();
+    } else if (info.offset.x > 35 || info.velocity.x > 280) {
+      handlePrev();
+    }
+  };
 
   // Parallax scroll controls
   const { scrollYProgress } = useScroll({
@@ -201,37 +331,53 @@ export default function HeroKalcer() {
           className="lg:col-span-5 relative flex flex-col items-center justify-center w-full"
         >
           {/* Main Vault Crate Console Frame */}
-          <div className="relative w-full max-w-[460px] bg-gradient-to-b from-[#141414]/95 via-[#0e0e0e]/95 to-[#070707] border border-[#D97706]/35 rounded-2xl p-4 sm:p-5 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(217,119,6,0.12)] group">
+          <div
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setIsHovered(true);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') setIsHovered(false);
+            }}
+            className="relative w-full max-w-[460px] bg-gradient-to-b from-[#141414]/95 via-[#0e0e0e]/95 to-[#070707] border border-[#D97706]/35 rounded-2xl p-4 sm:p-5 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(217,119,6,0.12)] group"
+          >
             {/* Top Subtle Amber Ambient Bloom inside the card */}
             <div className="absolute top-0 right-1/4 w-48 h-32 bg-[#D97706]/10 rounded-full blur-[60px] pointer-events-none" />
 
-            {/* Header: Studio Status & Interactive Drop Selector Tabs */}
-            <div className="flex items-center justify-between border-b border-[#F4EBD9]/10 pb-3 mb-4 select-none">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[10px] font-mono tracking-widest text-[#D97706] uppercase font-bold">
+            {/* Header: Studio Status & Interactive Prev/Next Controls */}
+            <div className="flex items-center justify-between border-b border-[#F4EBD9]/10 pb-3 mb-4 select-none gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span className="text-[10px] font-mono tracking-widest text-[#D97706] uppercase font-bold shrink-0">
                   VAULT SPECIMEN
                 </span>
-                <span className="text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider">
+                <span className="text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider truncate">
                   [{activeItem.catNo}]
                 </span>
               </div>
 
-              {/* Drop Selector Tabs */}
-              <div className="flex items-center gap-1 bg-black/60 p-1 rounded-full border border-white/10">
-                {VAULT_ITEMS.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider uppercase transition-all duration-300 ${
-                      activeIndex === idx
-                        ? 'bg-[#D97706] text-[#121212] font-black shadow-[0_0_12px_rgba(217,119,6,0.4)]'
-                        : 'text-[#F4EBD9]/60 hover:text-[#F4EBD9] hover:bg-white/5'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+              {/* Manual Swipe Prev/Next & Counter */}
+              <div className="flex items-center gap-1 bg-black/60 p-1 rounded-full border border-white/10 shrink-0">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  disabled={items.length <= 1}
+                  aria-label="Previous product"
+                  className="p-1 rounded-full text-[#F4EBD9]/70 hover:text-[#121212] hover:bg-[#D97706] disabled:opacity-30 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <span className="px-2 text-[10px] font-mono text-[#F4EBD9]/80 tracking-wider">
+                  {String(safeIndex + 1).padStart(2, '0')}/{String(items.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  disabled={items.length <= 1}
+                  aria-label="Next product"
+                  className="p-1 rounded-full text-[#F4EBD9]/70 hover:text-[#121212] hover:bg-[#D97706] disabled:opacity-30 transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 
@@ -275,15 +421,24 @@ export default function HeroKalcer() {
                 </div>
               </motion.div>
 
-              {/* Front Gatefold Album Jacket / Merch Specimen Sleeve */}
-              <AnimatePresence mode="wait">
+              {/* Swipeable Front Gatefold Album Jacket / Merch Specimen Sleeve */}
+              <AnimatePresence mode="sync" custom={direction} initial={false}>
                 <motion.div
                   key={activeItem.id}
-                  initial={{ opacity: 0, x: -20, scale: 0.96 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: 20, scale: 0.96 }}
-                  transition={{ duration: 0.4 }}
-                  className="absolute left-0 sm:left-2 w-[210px] sm:w-[240px] h-[210px] sm:h-[240px] rounded-sm overflow-hidden shadow-[0_20px_45px_rgba(0,0,0,0.9),0_0_25px_rgba(217,119,6,0.1)] border border-[#F4EBD9]/25 bg-zinc-950 z-20 group/sleeve cursor-pointer"
+                  custom={direction}
+                  variants={sleeveVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  drag={items.length > 1 ? 'x' : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.45}
+                  dragSnapToOrigin
+                  whileDrag={{ scale: 0.98 }}
+                  onDragStart={() => setIsDragging(true)}
+                  onDragEnd={handleSleeveDragEnd}
+                  className="absolute left-0 sm:left-2 w-[210px] sm:w-[240px] h-[210px] sm:h-[240px] rounded-sm overflow-hidden shadow-[0_20px_45px_rgba(0,0,0,0.9),0_0_25px_rgba(217,119,6,0.1)] border border-[#F4EBD9]/25 bg-zinc-950 z-20 group/sleeve cursor-grab active:cursor-grabbing touch-pan-y"
                 >
                   {/* Left Spine Cardboard Edge */}
                   <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-gradient-to-r from-zinc-800 via-zinc-900 to-transparent border-r border-white/10 z-30 pointer-events-none" />
@@ -293,7 +448,12 @@ export default function HeroKalcer() {
                     alt={activeItem.title}
                     fill
                     sizes="(max-width: 640px) 210px, 240px"
-                    className="object-cover transition-transform duration-700 ease-out group-hover/sleeve:scale-105"
+                    draggable={false}
+                    unoptimized={
+                      activeItem.image.startsWith('http://') ||
+                      activeItem.image.startsWith('data:')
+                    }
+                    className="object-cover transition-transform duration-700 ease-out group-hover/sleeve:scale-105 select-none pointer-events-none"
                     priority
                   />
 
@@ -301,27 +461,27 @@ export default function HeroKalcer() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30 pointer-events-none" />
 
                   {/* Top-Right Technical Archival Registration Mark */}
-                  <div className="absolute top-2 right-2 text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider">
+                  <div className="absolute top-2 right-2 text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider pointer-events-none">
                     ⌜ ⌝
                   </div>
-                  <div className="absolute bottom-2 left-4 text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider">
+                  <div className="absolute bottom-2 left-4 text-[9px] font-mono text-[#F4EBD9]/40 tracking-wider pointer-events-none">
                     ⌞ ⌟
                   </div>
 
                   {/* Top Obi / Archival Badge */}
-                  <div className="absolute top-2.5 left-4 flex flex-col gap-1 items-start">
+                  <div className="absolute top-2.5 left-4 flex flex-col gap-1 items-start pointer-events-none">
                     <span className="bg-[#D97706] text-[#121212] font-black text-[9px] font-mono px-2 py-0.5 uppercase tracking-wider shadow-md rounded-xs">
                       {activeItem.tag}
                     </span>
                   </div>
 
                   {/* Bottom Jacket Overlay Info */}
-                  <div className="absolute bottom-2.5 left-4 right-2.5 flex items-end justify-between">
+                  <div className="absolute bottom-2.5 left-4 right-2.5 flex items-end justify-between pointer-events-none">
                     <div className="pr-1">
                       <p className="text-[9px] font-mono uppercase tracking-widest text-[#D97706] font-semibold">
                         {activeItem.edition}
                       </p>
-                      <p className="text-xs font-black text-[#F4EBD9] leading-tight drop-shadow truncate max-w-[150px]">
+                      <p className="text-xs font-black text-[#F4EBD9] leading-tight drop-shadow truncate max-w-[155px]">
                         {activeItem.shortName}
                       </p>
                     </div>
@@ -330,16 +490,44 @@ export default function HeroKalcer() {
               </AnimatePresence>
             </div>
 
+            {/* Interactive Swipe Dots & Gesture Hint */}
+            {items.length > 1 && (
+              <div className="flex items-center justify-between gap-3 pt-2 pb-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {items.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectIndex(idx)}
+                      aria-label={`Select product ${item.title}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        safeIndex === idx
+                          ? 'w-6 bg-[#D97706] shadow-[0_0_8px_rgba(217,119,6,0.6)]'
+                          : 'w-1.5 bg-[#F4EBD9]/25 hover:bg-[#F4EBD9]/50'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 text-[9px] font-mono uppercase tracking-widest text-[#F4EBD9]/45 shrink-0 select-none">
+                  <MoveHorizontal className="w-3 h-3 text-[#D97706]" />
+                  <span>{isHovered ? 'PAUSED' : 'SWIPE / 2S'}</span>
+                </div>
+              </div>
+            )}
+
             {/* Bottom Metadata & Spec Callout Bar */}
-            <div className="mt-4 pt-3.5 border-t border-[#F4EBD9]/10">
+            <div className="mt-3 pt-3.5 border-t border-[#F4EBD9]/10">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-[9px] font-mono text-[#D97706] uppercase tracking-widest font-semibold mb-0.5">
-                    <span>{activeItem.spec}</span>
+                    <span className="truncate">{activeItem.spec}</span>
                   </div>
-                  <h3 className="text-sm sm:text-base font-black text-[#F4EBD9] leading-snug truncate">
-                    {activeItem.title}
-                  </h3>
+                  <Link href={`/shop/${activeItem.slug}`} className="block group/title">
+                    <h3 className="text-sm sm:text-base font-black text-[#F4EBD9] group-hover/title:text-[#D97706] transition-colors leading-snug truncate">
+                      {activeItem.title}
+                    </h3>
+                  </Link>
                 </div>
 
                 <div className="text-right shrink-0">
@@ -368,29 +556,24 @@ export default function HeroKalcer() {
                   {/* Equalizer Frequency Bars */}
                   <div className="flex items-center gap-0.5 h-4 w-14">
                     <span
-                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${
-                        isPlaying ? 'h-3.5 animate-[equalizerWave_0.8s_ease-in-out_infinite]' : 'h-1 opacity-30'
-                      }`}
+                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${isPlaying ? 'h-3.5 animate-[equalizerWave_0.8s_ease-in-out_infinite]' : 'h-1 opacity-30'
+                        }`}
                     />
                     <span
-                      className={`w-1 bg-[#F4EBD9] rounded-full transition-all duration-300 ${
-                        isPlaying ? 'h-2.5 animate-[equalizerWave_1.1s_ease-in-out_infinite_0.2s]' : 'h-1 opacity-30'
-                      }`}
+                      className={`w-1 bg-[#F4EBD9] rounded-full transition-all duration-300 ${isPlaying ? 'h-2.5 animate-[equalizerWave_1.1s_ease-in-out_infinite_0.2s]' : 'h-1 opacity-30'
+                        }`}
                     />
                     <span
-                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${
-                        isPlaying ? 'h-4 animate-[equalizerWave_0.9s_ease-in-out_infinite_0.4s]' : 'h-1 opacity-30'
-                      }`}
+                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${isPlaying ? 'h-4 animate-[equalizerWave_0.9s_ease-in-out_infinite_0.4s]' : 'h-1 opacity-30'
+                        }`}
                     />
                     <span
-                      className={`w-1 bg-[#F4EBD9] rounded-full transition-all duration-300 ${
-                        isPlaying ? 'h-2 animate-[equalizerWave_1.3s_ease-in-out_infinite_0.1s]' : 'h-1 opacity-30'
-                      }`}
+                      className={`w-1 bg-[#F4EBD9] rounded-full transition-all duration-300 ${isPlaying ? 'h-2 animate-[equalizerWave_1.3s_ease-in-out_infinite_0.1s]' : 'h-1 opacity-30'
+                        }`}
                     />
                     <span
-                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${
-                        isPlaying ? 'h-3 animate-[equalizerWave_0.7s_ease-in-out_infinite_0.3s]' : 'h-1 opacity-30'
-                      }`}
+                      className={`w-1 bg-[#D97706] rounded-full transition-all duration-300 ${isPlaying ? 'h-3 animate-[equalizerWave_0.7s_ease-in-out_infinite_0.3s]' : 'h-1 opacity-30'
+                        }`}
                     />
                   </div>
 

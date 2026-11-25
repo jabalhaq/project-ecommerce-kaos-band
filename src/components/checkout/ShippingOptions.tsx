@@ -25,7 +25,7 @@ export const DEFAULT_COURIERS: CourierOption[] = [
     courier: 'JNE',
     service: 'REG',
     name: 'JNE Regular',
-    estimate: '2-3 Hari Kerja',
+    estimate: '2-3 Business Days',
     price: 20000,
   },
   {
@@ -33,7 +33,7 @@ export const DEFAULT_COURIERS: CourierOption[] = [
     courier: 'J&T',
     service: 'EZ',
     name: 'J&T Express (EZ)',
-    estimate: '2-3 Hari Kerja',
+    estimate: '2-3 Business Days',
     price: 22000,
   },
   {
@@ -41,15 +41,15 @@ export const DEFAULT_COURIERS: CourierOption[] = [
     courier: 'SiCepat',
     service: 'REG',
     name: 'SiCepat Regular',
-    estimate: '1-2 Hari Kerja',
+    estimate: '1-2 Business Days',
     price: 24000,
   },
   {
     id: 'jne-yes',
     courier: 'JNE',
     service: 'YES',
-    name: 'JNE YES (Yakin Esok Sampai)',
-    estimate: '1 Hari (Next Day)',
+    name: 'JNE YES (Next Day Express)',
+    estimate: '1 Business Day (Next Day)',
     price: 36000,
   },
 ];
@@ -116,10 +116,10 @@ export default function ShippingOptions({
           </div>
           <div>
             <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#F4EBD9]">
-              Layanan Ekspedisi
+              Shipping Courier
             </h2>
             <p className="text-[11px] font-mono text-[#F4EBD9]/50 uppercase tracking-wider">
-              Pilih Kurir dan Estimasi Pengiriman
+              Select Courier &amp; Delivery Estimate
             </p>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function ShippingOptions({
                   </p>
                   <p className="text-[11px] text-[#F4EBD9]/50 font-mono flex items-center gap-1.5 mt-0.5">
                     <Clock className="h-3 w-3 text-[#D97706]/70" />
-                    <span>Estimasi: {courier.estimate}</span>
+                    <span>Est. Delivery: {courier.estimate}</span>
                   </p>
                 </div>
               </div>
@@ -167,7 +167,7 @@ export default function ShippingOptions({
 
       <div className="flex items-center gap-2 text-[10px] text-[#F4EBD9]/40 font-mono pt-2 border-t border-white/[0.06]">
         <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-        <span>Paket dikemas aman dengan bubble wrap ganda dan polymailer tahan air.</span>
+        <span>Orders are securely packed with double bubble wrap and waterproof polymailers.</span>
       </div>
     </div>
   );

@@ -42,12 +42,12 @@ function LoginContent() {
     try {
       const res = await sendPasswordResetLink(email);
       if (res.error) throw new Error(res.error);
-      setResetSuccess(res.message || 'Tautan pemulihan kata sandi telah dikirim.');
+      setResetSuccess(res.message || 'Password recovery link has been sent.');
       if (res.recoveryUrl) {
         setDevRecoveryUrl(res.recoveryUrl);
       }
     } catch (err: any) {
-      setError(err?.message || 'Gagal memproses reset kata sandi.');
+      setError(err?.message || 'Failed to process password reset.');
     } finally {
       setLoading(false);
     }
@@ -197,7 +197,7 @@ function LoginContent() {
         }
       }
     } catch (err: any) {
-      setError(err?.message || 'Proses otentikasi gagal. Silakan periksa kembali email dan kata sandi Anda.');
+      setError(err?.message || 'Authentication failed. Please check your email and password.');
     } finally {
       setLoading(false);
     }
@@ -214,7 +214,7 @@ function LoginContent() {
       });
       if (error) throw error;
     } catch (err: any) {
-      setError(err?.message || 'Login dengan Google gagal');
+      setError(err?.message || 'Google login failed');
     }
   };
 
@@ -239,10 +239,10 @@ function LoginContent() {
             </div>
             <div className="space-y-1">
               <h4 className="text-xs font-bold font-mono text-[#F4EBD9] uppercase tracking-wider flex items-center gap-1.5">
-                <span>Langkah Autentikasi Checkout</span>
+                <span>Checkout Authentication Required</span>
               </h4>
               <p className="text-[11px] font-sans text-[#F4EBD9]/70 leading-relaxed">
-                Silakan masuk atau daftarkan akun kolektor Anda untuk melanjutkan transaksi, memilih kurir pengiriman, dan mereservasi stok produk.
+                Please sign in or create a collector account to complete your purchase, select shipping courier, and reserve stock.
               </p>
             </div>
           </motion.div>
@@ -279,10 +279,10 @@ function LoginContent() {
 
             <p className="text-[11px] text-[#F4EBD9]/60 font-mono uppercase tracking-wider mt-1">
               {tab === 'signin'
-                ? 'Masuk ke Vault Akun Kolektor'
+                ? 'Sign In to Collector Vault'
                 : tab === 'signup'
-                ? 'Daftar Akun Kolektor Baru'
-                : 'Pemulihan Kata Sandi Akun'}
+                ? 'Create Collector Account'
+                : 'Account Password Recovery'}
             </p>
           </div>
 
@@ -298,7 +298,7 @@ function LoginContent() {
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-[#F4EBD9]/60 hover:text-[#D97706] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Kembali ke Halaman Masuk</span>
+                <span>Back to Sign In</span>
               </button>
               <span className="text-[10px] font-mono text-[#D97706] uppercase tracking-wider font-bold">
                 Reset Password
@@ -320,7 +320,7 @@ function LoginContent() {
                       : 'text-[#F4EBD9]/50 hover:text-[#F4EBD9]'
                   }`}
                 >
-                  <span>Masuk (Sign In)</span>
+                  <span>Sign In</span>
                   {tab === 'signin' && (
                     <motion.div
                       layoutId="activeAuthLoginPageTab"
@@ -341,7 +341,7 @@ function LoginContent() {
                       : 'text-[#F4EBD9]/50 hover:text-[#F4EBD9]'
                   }`}
                 >
-                  <span>Daftar (Register)</span>
+                  <span>Register</span>
                   {tab === 'signup' && (
                     <motion.div
                       layoutId="activeAuthLoginPageTab"
@@ -376,13 +376,13 @@ function LoginContent() {
                     d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                   />
                 </svg>
-                <span>Lanjutkan dengan Google</span>
+                <span>Continue with Google</span>
               </button>
 
               <div className="flex items-center gap-3 my-4">
                 <div className="h-px flex-1 bg-white/[0.08]" />
                 <span className="text-[9px] font-mono text-[#F4EBD9]/40 uppercase tracking-widest">
-                  atau kredensial email
+                  or email credentials
                 </span>
                 <div className="h-px flex-1 bg-white/[0.08]" />
               </div>
@@ -398,7 +398,7 @@ function LoginContent() {
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#F4EBD9]">Tautan Pemulihan Berhasil Dikirim</h3>
+                    <h3 className="text-sm font-bold text-[#F4EBD9]">Recovery Link Sent</h3>
                     <p className="text-xs text-[#F4EBD9]/70 font-mono mt-1 leading-relaxed">
                       {resetSuccess}
                     </p>
@@ -408,7 +408,7 @@ function LoginContent() {
                       href={devRecoveryUrl}
                       className="inline-block text-xs font-mono px-4 py-2 rounded-lg bg-[#D97706]/20 border border-[#D97706] text-[#D97706] hover:bg-[#D97706] hover:text-black font-bold transition-all shadow-md"
                     >
-                      Buka Tautan Reset (Mode Dev)
+                      Open Reset Link (Dev Mode)
                     </a>
                   )}
                   <button
@@ -420,17 +420,17 @@ function LoginContent() {
                     }}
                     className="block mx-auto text-xs font-mono text-[#D97706] hover:underline uppercase tracking-wider pt-1"
                   >
-                    Kembali ke Halaman Masuk
+                    Back to Sign In
                   </button>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <p className="text-xs text-[#F4EBD9]/70 font-mono leading-relaxed">
-                    Masukkan email akun kolektor Anda. Kami akan mengirimkan tautan untuk menyetel ulang kata sandi Anda.
+                    Enter your collector account email. We will send you a link to reset your password.
                   </p>
                   <div>
                     <label className="block text-[10px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1">
-                      Alamat Email Terdaftar
+                      Registered Email Address
                     </label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[#F4EBD9]/40" />
@@ -451,7 +451,7 @@ function LoginContent() {
                 {tab === 'signup' && (
                   <div>
                     <label className="block text-[10px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1">
-                      Nama Lengkap
+                      Full Name
                     </label>
                     <div className="relative">
                       <User className="absolute left-3 top-2.5 h-4 w-4 text-[#F4EBD9]/40" />
@@ -460,7 +460,7 @@ function LoginContent() {
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Contoh: Budi Punk"
+                        placeholder="Johnny Rotten"
                         className="w-full bg-black/45 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 focus:bg-black/70 text-[#F4EBD9] pl-9 pr-3 py-2.5 text-xs font-mono rounded-lg outline-none transition-all placeholder:text-[#F4EBD9]/25"
                       />
                     </div>
@@ -469,7 +469,7 @@ function LoginContent() {
 
                 <div>
                   <label className="block text-[10px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1">
-                    Alamat Email
+                    Email Address
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[#F4EBD9]/40" />
@@ -486,7 +486,7 @@ function LoginContent() {
 
                 <div>
                   <label className="block text-[10px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1">
-                    Kata Sandi
+                    Password
                   </label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-2.5 h-4 w-4 text-[#F4EBD9]/40" />
@@ -509,7 +509,7 @@ function LoginContent() {
                         defaultChecked
                         className="w-3.5 h-3.5 rounded bg-black/60 border border-white/20 accent-[#D97706]"
                       />
-                      <span className="text-[11px]">Ingat terminal ini</span>
+                      <span className="text-[11px]">Remember terminal</span>
                     </label>
                     <button
                       type="button"
@@ -520,7 +520,7 @@ function LoginContent() {
                       }}
                       className="text-[11px] text-[#D97706] hover:underline uppercase tracking-wider font-semibold cursor-pointer"
                     >
-                      Lupa sandi?
+                      Forgot pass?
                     </button>
                   </div>
                 )}
@@ -542,7 +542,7 @@ function LoginContent() {
                     }}
                     className="w-full py-1.5 px-3 rounded bg-[#D97706] hover:bg-[#F4EBD9] text-[#121212] font-black uppercase tracking-wider text-[11px] transition-colors flex items-center justify-center gap-1.5"
                   >
-                    <span>Beralih ke Tab Masuk (Sign In)</span>
+                    <span>Switch to Sign In Tab</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 )}
@@ -561,13 +561,13 @@ function LoginContent() {
                   <span className="flex items-center gap-1.5">
                     {tab === 'signin'
                       ? isCheckoutRedirect
-                        ? 'Masuk & Lanjut Checkout'
-                        : 'Masuk ke Vault'
+                        ? 'Sign In & Continue Checkout'
+                        : 'Sign In to Vault'
                       : tab === 'signup'
                       ? isCheckoutRedirect
-                        ? 'Daftar & Lanjut Checkout'
-                        : 'Buat Akun Kolektor'
-                      : 'Kirim Tautan Reset'}
+                        ? 'Register & Continue Checkout'
+                        : 'Create Collector Account'
+                      : 'Send Reset Link'}
                     <ArrowRight className="h-4 w-4" />
                   </span>
                 )}
@@ -578,7 +578,7 @@ function LoginContent() {
           {/* Secure Badge */}
           <div className="flex items-center justify-center gap-2 text-[10px] text-[#F4EBD9]/40 font-mono mt-5 pt-4 border-t border-white/[0.06]">
             <ShieldCheck className="h-3.5 w-3.5 text-[#D97706]" />
-            <span>Enkripsi Kriptografis Aman 256-Bit</span>
+            <span>256-Bit Cryptographic Security</span>
           </div>
         </div>
 
@@ -588,7 +588,7 @@ function LoginContent() {
             href="/shop"
             className="text-xs font-mono text-[#F4EBD9]/60 hover:text-[#D97706] transition-colors uppercase tracking-wider inline-flex items-center gap-1.5"
           >
-            <span>&larr; Kembali ke Etalase Kaos Toko</span>
+            <span>&larr; Back to Store Catalog</span>
           </Link>
         </div>
       </div>

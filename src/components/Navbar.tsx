@@ -105,10 +105,10 @@ export default function Navbar({ onCartOpen, onAuthOpen }: NavbarProps) {
               Genres
             </Link>
             <Link href="/account/orders" className="nav-kalcer-link py-0.5 hover:text-[#D97706] transition-colors font-medium">
-              Pesanan Ku
+              My Orders
             </Link>
             <Link href="/account" className="nav-kalcer-link py-0.5 hover:text-[#D97706] transition-colors">
-              Akun
+              Account
             </Link>
           </nav>
 
@@ -235,14 +235,14 @@ export default function Navbar({ onCartOpen, onAuthOpen }: NavbarProps) {
                               onClick={() => setProfileDropdownOpen(false)}
                               className="flex items-center gap-2 px-4 py-2 text-xs font-mono font-bold text-[#D97706] hover:bg-[#D97706]/15 transition-colors"
                             >
-                              <Package className="h-4 w-4" /> Pesanan Ku
+                              <Package className="h-4 w-4" /> My Orders
                             </Link>
                             <Link
                               href="/account"
                               onClick={() => setProfileDropdownOpen(false)}
                               className="flex items-center gap-2 px-4 py-2 text-xs font-mono text-[#F4EBD9] hover:bg-white/[0.04] hover:text-[#D97706] transition-colors"
                             >
-                              <User className="h-4 w-4" /> Profil Akun
+                              <User className="h-4 w-4" /> Account Profile
                             </Link>
                           </>
                         )}
@@ -345,7 +345,7 @@ export default function Navbar({ onCartOpen, onAuthOpen }: NavbarProps) {
                       onClick={() => setMobileMenuOpen(false)}
                       className="nav-kalcer-link py-2 border-b border-white/[0.06] hover:text-[#D97706] transition-colors flex items-center justify-between"
                     >
-                      <span>Pesanan Ku</span>
+                      <span>My Orders</span>
                       <Package className="w-3.5 h-3.5 text-[#D97706]" />
                     </Link>
                     <Link
@@ -353,7 +353,7 @@ export default function Navbar({ onCartOpen, onAuthOpen }: NavbarProps) {
                       onClick={() => setMobileMenuOpen(false)}
                       className="nav-kalcer-link py-2 border-b border-white/[0.06] hover:text-[#D97706] transition-colors"
                     >
-                      Akun
+                      Account
                     </Link>
                   </>
                 )}

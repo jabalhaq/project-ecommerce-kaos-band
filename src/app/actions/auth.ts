@@ -71,7 +71,7 @@ export async function signUpWithEmail(email: string, password: string, name?: st
         }
 
         return {
-          error: 'Email ini sudah terdaftar sebagai akun kolektor. Silakan masuk menggunakan tab Masuk (Sign In).',
+          error: 'This email is already registered as a collector account. Please sign in using the Sign In tab.',
           isAlreadyRegistered: true,
         };
       }
@@ -124,7 +124,7 @@ export async function signInWithGoogle() {
 export async function sendPasswordResetLink(email: string) {
   try {
     if (!email || !email.includes('@')) {
-      return { error: 'Format email tidak valid.' };
+      return { error: 'Invalid email format.' };
     }
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -139,7 +139,7 @@ export async function sendPasswordResetLink(email: string) {
     );
 
     if (!user) {
-      return { error: 'Email ini belum terdaftar sebagai akun kolektor.' };
+      return { error: 'No collector account found with this email address.' };
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -165,11 +165,11 @@ export async function sendPasswordResetLink(email: string) {
 
     return {
       success: true,
-      message: 'Tautan pemulihan kata sandi telah dikirim. Silakan periksa email Anda.',
+      message: 'Password recovery link has been sent. Please check your email inbox.',
       recoveryUrl: recoveryUrl || undefined,
     };
   } catch (e: any) {
     console.error('sendPasswordResetLink error:', e);
-    return { error: e?.message || 'Gagal memproses reset kata sandi.' };
+    return { error: e?.message || 'Failed to process password reset request.' };
   }
 }

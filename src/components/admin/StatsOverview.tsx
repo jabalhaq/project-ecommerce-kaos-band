@@ -64,8 +64,8 @@ export default async function StatsOverview() {
         currency: 'IDR',
         minimumFractionDigits: 0,
       }).format(totalRevenue),
-      change: totalRevenue > 0 ? `${paidOrders.length} Pesanan Lunas` : 'Rp 0 Terkumpul',
-      period: totalRevenue > 0 ? 'Total omset berhasil dibayar' : 'Belum ada transaksi masuk',
+      change: totalRevenue > 0 ? `${paidOrders.length} Paid Orders` : 'Rp 0 Collected',
+      period: totalRevenue > 0 ? 'Total paid revenue' : 'No paid transactions yet',
       icon: TrendingUp,
       accent: totalRevenue > 0 ? 'text-emerald-400' : 'text-[#F4EBD9]/60',
       badge:
@@ -76,8 +76,8 @@ export default async function StatsOverview() {
     {
       label: 'Crate Orders',
       value: `${totalOrders} Orders`,
-      change: ordersToday > 0 ? `+${ordersToday} baru hari ini` : '0 pesanan baru',
-      period: totalOrders > 0 ? `${paidOrders.length} pesanan aktif` : 'Menunggu pesanan pertama',
+      change: ordersToday > 0 ? `+${ordersToday} new today` : '0 new today',
+      period: totalOrders > 0 ? `${paidOrders.length} active orders` : 'Awaiting first order',
       icon: ShoppingBag,
       accent: totalOrders > 0 ? 'text-[#D97706]' : 'text-[#F4EBD9]/60',
       badge:
@@ -86,10 +86,10 @@ export default async function StatsOverview() {
           : 'bg-white/[0.04] border-white/10 text-[#F4EBD9]/50',
     },
     {
-      label: 'Katalog & Stok Fisik',
-      value: `${activeProductsCount} Produk Aktif`,
-      change: totalStockUnits > 0 ? `${totalStockUnits} Pcs Ready` : 'Stok Kosong',
-      period: `${totalSkus} varian ukuran di etalase`,
+      label: 'Catalog & Physical Stock',
+      value: `${activeProductsCount} Active Products`,
+      change: totalStockUnits > 0 ? `${totalStockUnits} Pcs Ready` : 'Out of Stock',
+      period: `${totalSkus} size variants in catalog`,
       icon: Package,
       accent: 'text-[#D97706]',
       badge:

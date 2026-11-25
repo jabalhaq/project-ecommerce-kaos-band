@@ -38,12 +38,12 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     try {
       const res = await sendPasswordResetLink(email);
       if (res.error) throw new Error(res.error);
-      setResetSuccess(res.message || 'Tautan pemulihan kata sandi telah dikirim.');
+      setResetSuccess(res.message || 'Password recovery link has been sent.');
       if (res.recoveryUrl) {
         setDevRecoveryUrl(res.recoveryUrl);
       }
     } catch (err: any) {
-      setError(err?.message || 'Gagal memproses reset kata sandi.');
+      setError(err?.message || 'Failed to process password reset.');
     } finally {
       setLoading(false);
     }
@@ -411,7 +411,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                           <CheckCircle2 className="w-5 h-5" />
                         </div>
                         <div>
-                          <h4 className="text-xs font-bold text-[#F4EBD9]">Tautan Pemulihan Terkirim</h4>
+                          <h4 className="text-xs font-bold text-[#F4EBD9]">Recovery Link Sent</h4>
                           <p className="text-[11px] text-[#F4EBD9]/70 font-mono mt-1 px-1 leading-relaxed">
                             {resetSuccess}
                           </p>
@@ -421,7 +421,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                             href={devRecoveryUrl}
                             className="inline-block text-[10px] font-mono px-3 py-1 rounded bg-[#D97706]/20 border border-[#D97706] text-[#D97706] hover:bg-[#D97706] hover:text-black font-bold transition-all"
                           >
-                            Buka Tautan Reset (Mode Dev)
+                            Open Reset Link (Dev Mode)
                           </a>
                         )}
                         <button
@@ -433,17 +433,17 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                           }}
                           className="block mx-auto text-[11px] font-mono text-[#D97706] hover:underline uppercase tracking-wider cursor-pointer"
                         >
-                          Kembali ke Sign In
+                          Back to Sign In
                         </button>
                       </div>
                     ) : (
                       <div className="space-y-3 my-auto">
                         <p className="text-[11px] text-[#F4EBD9]/70 font-mono leading-relaxed">
-                          Masukkan email terdaftar Anda. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
+                          Enter your registered email address and we will send you a password recovery link.
                         </p>
                         <div>
                           <label className="block text-[10px] font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1">
-                            Email Terdaftar
+                            Registered Email
                           </label>
                           <div className="relative">
                             <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[#F4EBD9]/40" />
@@ -603,7 +603,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                           ? 'Sign In to Vault'
                           : tab === 'signup'
                           ? 'Create Collector Account'
-                          : 'Kirim Tautan Reset'}
+                          : 'Send Reset Link'}
                       </span>
                     )}
                   </button>

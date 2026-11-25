@@ -390,7 +390,7 @@ export async function getCustomerOrders() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return { orders: [], error: 'Belum masuk ke akun.' };
+      return { orders: [], error: 'Not signed in.' };
     }
 
     const adminClient = createAdminClient();

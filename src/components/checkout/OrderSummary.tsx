@@ -37,7 +37,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
 
     // 1. Validate Cart
     if (cartItems.length === 0) {
-      setErrorMsg('Keranjang belanja Anda masih kosong. Silakan tambahkan kaos dari katalog toko.');
+      setErrorMsg('Your crate is still empty. Please add items from the store catalog.');
       return;
     }
 
@@ -49,7 +49,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
       (!address?.provinceName && !address?.provinceId) ||
       (!address?.cityName && !address?.cityId)
     ) {
-      setErrorMsg('Mohon lengkapi formulir Alamat Pengiriman (Nama Penerima, No. Telepon, Alamat Lengkap, Provinsi, dan Kota) sebelum melanjutkan.');
+      setErrorMsg('Please complete the Shipping Address form (Recipient Name, Phone Number, Full Address, Province, and City) before continuing.');
       return;
     }
 
@@ -70,7 +70,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
       });
 
       if (orderRes.error || !orderRes.order) {
-        throw new Error(orderRes.error || 'Gagal membuat reservasi pesanan.');
+        throw new Error(orderRes.error || 'Failed to create order reservation.');
       }
 
       const orderId = orderRes.order.id;
@@ -114,7 +114,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
           },
           onError: function (err: any) {
             console.error('Payment error:', err);
-            setErrorMsg('Pembayaran gagal atau dibatalkan.');
+            setErrorMsg('Payment failed or was cancelled.');
             setLoading(false);
           },
           onClose: function () {
@@ -123,14 +123,14 @@ export default function OrderSummary({ items: propItems, address, courier, payme
           },
         });
       } else {
-        // Fallback demo/instant mode: mark order as PAID so it appears in "Pesanan Ku" as paid order
+        // Fallback demo/instant mode: mark order as PAID so it appears in "My Orders" as paid order
         await markOrderPaid(orderId);
         clearCart();
         window.location.href = `/account/orders/${orderId}?status=success`;
       }
     } catch (err: any) {
       console.error('handlePay error:', err);
-      setErrorMsg(err?.message || 'Terjadi kesalahan saat memproses pesanan Anda.');
+      setErrorMsg(err?.message || 'An error occurred while processing your order.');
       setLoading(false);
     }
   };
@@ -140,10 +140,10 @@ export default function OrderSummary({ items: propItems, address, courier, payme
       {/* Header */}
       <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
         <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#F4EBD9]">
-          Ringkasan Pesanan
+          Order Summary
         </h2>
         <span className="text-xs font-mono text-[#D97706] font-bold">
-          {cartItems.length} Item
+          {cartItems.length} {cartItems.length === 1 ? 'Item' : 'Items'}
         </span>
       </div>
 
@@ -152,7 +152,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
         {cartItems.length === 0 ? (
           <div className="text-center py-6 text-xs font-mono text-[#F4EBD9]/40 flex flex-col items-center gap-2">
             <ShoppingBag className="h-6 w-6 text-[#D97706]/40" />
-            <span>Keranjang kosong</span>
+            <span>Your crate is empty</span>
           </div>
         ) : (
           cartItems.map((item) => (
@@ -160,7 +160,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
               <div className="space-y-0.5 max-w-[70%]">
                 <p className="font-bold text-[#F4EBD9] truncate">{item.title}</p>
                 <p className="text-[#F4EBD9]/50 font-mono text-[11px]">
-                  Ukuran: {item.size} &times; {item.quantity}
+                  Size: {item.size} &times; {item.quantity}
                 </p>
               </div>
               <span className="font-mono text-[#D97706] font-bold">
@@ -174,19 +174,19 @@ export default function OrderSummary({ items: propItems, address, courier, payme
       {/* Calculation breakdown */}
       <div className="border-t border-white/[0.08] pt-4 space-y-2.5 text-xs font-mono">
         <div className="flex justify-between text-[#F4EBD9]/70">
-          <span>Subtotal Kaos</span>
+          <span>Items Subtotal</span>
           <span>{formatIDR(subtotal)}</span>
         </div>
         <div className="flex justify-between text-[#F4EBD9]/70">
-          <span>Ongkos Kirim ({courierLabel})</span>
+          <span>Shipping Fee ({courierLabel})</span>
           <span>{formatIDR(shippingCost)}</span>
         </div>
         <div className="flex justify-between text-[#F4EBD9]/70">
-          <span>Metode Pembayaran</span>
+          <span>Payment Method</span>
           <span className="text-[#D97706] font-bold text-right truncate max-w-[180px]">{paymentLabel}</span>
         </div>
         <div className="flex justify-between text-sm font-bold text-[#F4EBD9] pt-2 border-t border-white/[0.08]">
-          <span className="uppercase tracking-wider">Total Pembayaran</span>
+          <span className="uppercase tracking-wider">Total Payment</span>
           <span className="text-[#D97706] font-mono text-base">{formatIDR(total)}</span>
         </div>
       </div>
@@ -209,7 +209,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
           <div className="w-4 h-4 border-2 border-[#121212] border-t-transparent rounded-full animate-spin" />
         ) : (
           <span className="flex items-center gap-2">
-            <span>Bayar Sekarang ({paymentMethod?.provider || 'QRIS'})</span>
+            <span>Pay Now ({paymentMethod?.provider || 'QRIS'})</span>
             <ArrowRight className="h-4 w-4" />
           </span>
         )}
@@ -217,7 +217,7 @@ export default function OrderSummary({ items: propItems, address, courier, payme
 
       <div className="flex items-center justify-center gap-2 text-[10px] text-[#F4EBD9]/50 font-mono pt-1">
         <ShieldCheck className="h-3.5 w-3.5 text-[#D97706]" />
-        <span>Pembayaran Aman 256-Bit SSL Encrypted</span>
+        <span>Secure 256-Bit SSL Encrypted Payment</span>
       </div>
     </div>
   );

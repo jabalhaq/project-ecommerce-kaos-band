@@ -65,7 +65,7 @@ export default function AdminTopHeader({ onMobileOpen }: AdminTopHeaderProps) {
         {/* Sync Live Refresh Button */}
         <button
           onClick={handleRefresh}
-          title="Sinkronisasi data database terbaru"
+          title="Sync latest database records"
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-white/10 hover:border-[#D97706]/60 text-[10px] font-mono text-[#F4EBD9]/80 hover:text-[#D97706] transition-all cursor-pointer"
         >
           <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin text-[#D97706]' : ''}`} />

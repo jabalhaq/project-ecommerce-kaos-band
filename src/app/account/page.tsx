@@ -19,8 +19,8 @@ import { formatIDR } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Akun Saya | SALAH SKENA',
-  description: 'Profil akun collector dan ringkasan pesanan kaos band Anda.',
+  title: 'My Account | SALAH SKENA',
+  description: 'Collector account profile and band merch order overview.',
 };
 
 export default async function AccountPage() {
@@ -85,10 +85,10 @@ export default async function AccountPage() {
       <div className="border-b border-white/10 pb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-[family-name:var(--font-playfair)] text-3xl font-black text-[#F4EBD9]">
-            Akun Collector
+            Collector Account
           </h1>
           <p className="text-xs font-mono text-[#D97706] mt-1 uppercase tracking-wider">
-            PROFIL & VAULT PESANAN SAYA
+            PROFILE &amp; MY ORDER VAULT
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export default async function AccountPage() {
               href="/admin"
               className="px-4 py-2 rounded-xl bg-[#D97706] text-[#121212] font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#F4EBD9] transition-all"
             >
-              Backoffice CMS Admin
+              Admin CMS Dashboard
             </Link>
           ) : (
             <Link
@@ -106,7 +106,7 @@ export default async function AccountPage() {
               className="px-4 py-2 rounded-xl bg-[#D97706] text-[#121212] font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#F4EBD9] transition-all flex items-center gap-1.5"
             >
               <Package className="w-3.5 h-3.5" />
-              <span>Buka Pesanan Ku</span>
+              <span>View My Orders</span>
             </Link>
           )}
         </div>
@@ -136,7 +136,7 @@ export default async function AccountPage() {
 
           <div className="space-y-1.5 text-xs font-mono border-t border-white/[0.08] pt-3 text-[#F4EBD9]/70">
             <div>Email: <span className="text-[#F4EBD9]">{user.email}</span></div>
-            {profile?.phone && <div>No. Telp: <span className="text-[#F4EBD9]">{profile.phone}</span></div>}
+            {profile?.phone && <div>Phone: <span className="text-[#F4EBD9]">{profile.phone}</span></div>}
           </div>
         </div>
 
@@ -144,51 +144,51 @@ export default async function AccountPage() {
         <div className="md:col-span-2 grid grid-cols-3 gap-3">
           <div className="p-5 rounded-2xl bg-[#0e0e0e]/90 border border-white/10 flex flex-col justify-between">
             <span className="text-[11px] font-mono text-[#F4EBD9]/60 uppercase tracking-wider">
-              Total Pesanan
+              Total Orders
             </span>
             <div className="my-2">
               <span className="font-mono text-3xl font-black text-[#F4EBD9]">
                 {orderList.length}
               </span>
             </div>
-            <span className="text-[10px] font-mono text-[#D97706]">Semua Transaksi</span>
+            <span className="text-[10px] font-mono text-[#D97706]">All Transactions</span>
           </div>
 
           <div className="p-5 rounded-2xl bg-[#0e0e0e]/90 border border-emerald-500/20 flex flex-col justify-between">
             <span className="text-[11px] font-mono text-emerald-400/80 uppercase tracking-wider">
-              Pesanan Lunas
+              Paid Orders
             </span>
             <div className="my-2">
               <span className="font-mono text-3xl font-black text-emerald-400">
                 {paidOrders.length}
               </span>
             </div>
-            <span className="text-[10px] font-mono text-emerald-400/60">Sudah Terbayar</span>
+            <span className="text-[10px] font-mono text-emerald-400/60">Payment Confirmed</span>
           </div>
 
           <div className="p-5 rounded-2xl bg-[#0e0e0e]/90 border border-sky-500/20 flex flex-col justify-between">
             <span className="text-[11px] font-mono text-sky-400/80 uppercase tracking-wider">
-              Dalam Kirim
+              In Transit
             </span>
             <div className="my-2">
               <span className="font-mono text-3xl font-black text-sky-400">
                 {shippedOrders.length}
               </span>
             </div>
-            <span className="text-[10px] font-mono text-sky-400/60">Kurir Ekspedisi</span>
+            <span className="text-[10px] font-mono text-sky-400/60">Courier Dispatch</span>
           </div>
         </div>
       </div>
 
-      {/* ── Section: Pesanan Ku Terakhir (Recent Paid & Active Orders) ── */}
+      {/* ── Section: Recent Orders ── */}
       <div className="space-y-4">
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
           <div>
             <h3 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#F4EBD9]">
-              Pesanan Ku Terakhir
+              Recent Orders
             </h3>
             <p className="text-xs font-mono text-[#F4EBD9]/50">
-              DAFTAR PESANAN YANG SUDAH DIBAYAR DAN DALAM PROSES
+              PAID AND ACTIVE ORDERS CURRENTLY IN PROGRESS
             </p>
           </div>
 
@@ -196,7 +196,7 @@ export default async function AccountPage() {
             href="/account/orders"
             className="text-xs font-mono text-[#D97706] hover:underline flex items-center gap-1 uppercase tracking-wider font-bold"
           >
-            Lihat Semua Pesanan <ArrowRight className="w-3.5 h-3.5" />
+            View All Orders <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -204,13 +204,13 @@ export default async function AccountPage() {
           <div className="p-8 text-center rounded-2xl bg-zinc-950/60 border border-white/10 space-y-3">
             <ShoppingBag className="w-8 h-8 text-[#D97706]/40 mx-auto" />
             <p className="text-xs font-mono text-[#F4EBD9]/60">
-              Belum ada pesanan aktif. Mulai belanja sekarang untuk memiliki kaos vintage pertama Anda.
+              No active orders yet. Start browsing to claim your first archival piece.
             </p>
             <Link
               href="/shop"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D97706] text-[#121212] font-mono font-bold text-xs uppercase hover:bg-[#F4EBD9] transition-all"
             >
-              Belanja Kaos Band <ArrowRight className="w-3.5 h-3.5" />
+              Browse Store <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         ) : (
@@ -231,7 +231,7 @@ export default async function AccountPage() {
                         #{orderNum}
                       </span>
                       <p className="text-[11px] font-mono text-[#F4EBD9]/50">
-                        {new Date(ord.created_at).toLocaleDateString('id-ID', { dateStyle: 'medium' })} • Metode: {ord.payment_token || 'QRIS'}
+                        {new Date(ord.created_at).toLocaleDateString('en-US', { dateStyle: 'medium' })} • Method: {ord.payment_token || 'QRIS'}
                       </p>
                     </div>
 
@@ -245,7 +245,7 @@ export default async function AccountPage() {
                             : 'bg-[#D97706]/20 text-[#D97706] border border-[#D97706]/40'
                         }`}
                       >
-                        {isPaid ? 'Lunas' : ord.status}
+                        {isPaid ? 'Paid' : ord.status}
                       </span>
                       <span className="font-mono font-bold text-[#D97706] text-xs">
                         {formatIDR(ord.total_amount)}
@@ -258,7 +258,7 @@ export default async function AccountPage() {
                     <div className="flex items-center gap-2 text-[#F4EBD9]/80 truncate max-w-md">
                       <Shirt className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
                       <span className="truncate">
-                        {items.map((it: any) => `${it.product_title} (${it.product_size}) x${it.quantity}`).join(', ') || '1 Kaos Band'}
+                        {items.map((it: any) => `${it.product_title} (${it.product_size}) x${it.quantity}`).join(', ') || '1 Band Tee'}
                       </span>
                     </div>
 
@@ -266,7 +266,7 @@ export default async function AccountPage() {
                       href={`/account/orders/${ord.id}`}
                       className="text-xs font-mono text-[#D97706] hover:underline flex items-center gap-1 font-bold shrink-0"
                     >
-                      Detail Pesanan <ArrowRight className="w-3.5 h-3.5" />
+                      Order Details <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>

@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export const metadata = {
-  title: 'Pesanan Ku | SALAH SKENA',
-  description: 'Daftar kaos band yang telah Anda beli dan status pengiriman paket.',
+  title: 'My Orders | SALAH SKENA',
+  description: 'Your ordered band merch items and shipment tracking status.',
 };
 
 export default async function CustomerOrdersPage() {
@@ -86,17 +86,17 @@ export default async function CustomerOrdersPage() {
       <div className="border-b border-white/10 pb-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-[family-name:var(--font-playfair)] text-3xl font-black text-[#F4EBD9]">
-            Pesanan Ku
+            My Orders
           </h1>
           <p className="text-xs font-mono text-[#D97706] mt-1 uppercase tracking-wider">
-            ARSIP PEMBELIAN KAOS BAND & STATUS PENGIRIMAN
+            BAND MERCH ORDER ARCHIVE &amp; SHIPMENT TRACKING
           </p>
         </div>
         <Link
           href="/shop"
           className="text-xs font-mono text-[#D97706] hover:underline flex items-center gap-1 font-bold uppercase tracking-wider"
         >
-          Belanja Produk Lain <ArrowRight className="w-3.5 h-3.5" />
+          Browse Store <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 

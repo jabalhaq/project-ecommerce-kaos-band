@@ -22,58 +22,58 @@ export interface PaymentMethodOption {
 export const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
     id: 'qris',
-    name: 'QRIS (Semua E-Wallet & Mobile Banking)',
+    name: 'QRIS (All E-Wallets & Mobile Banking)',
     category: 'qris',
     description: 'GoPay, OVO, DANA, ShopeePay, BCA QRIS, Livin Mandiri',
-    badge: 'Verifikasi Otomatis',
+    badge: 'Auto Verified',
     provider: 'QRIS',
   },
   {
     id: 'bca_va',
     name: 'BCA Virtual Account',
     category: 'va',
-    description: 'Transfer otomatis via BCA Mobile, KlikBCA, atau ATM',
-    badge: 'Konfirmasi Instan',
+    description: 'Automated transfer via BCA Mobile, KlikBCA, or ATM',
+    badge: 'Instant Confirm',
     provider: 'Bank Central Asia',
   },
   {
     id: 'mandiri_va',
     name: 'Mandiri Virtual Account',
     category: 'va',
-    description: 'Transfer melalui Livin’ by Mandiri atau ATM Mandiri',
-    badge: 'Konfirmasi Instan',
+    description: 'Transfer via Livin’ by Mandiri or Mandiri ATM',
+    badge: 'Instant Confirm',
     provider: 'Bank Mandiri',
   },
   {
     id: 'bni_va',
     name: 'BNI Virtual Account',
     category: 'va',
-    description: 'Transfer via BNI Mobile Banking, Internet Banking, atau ATM',
-    badge: 'Konfirmasi Instan',
+    description: 'Transfer via BNI Mobile Banking, Internet Banking, or ATM',
+    badge: 'Instant Confirm',
     provider: 'Bank BNI',
   },
   {
     id: 'bri_va',
     name: 'BRI Virtual Account (BRIVA)',
     category: 'va',
-    description: 'Transfer melalui aplikasi BRImo atau jaringan ATM BRI',
-    badge: 'Konfirmasi Instan',
+    description: 'Transfer via BRImo app or BRI ATM network',
+    badge: 'Instant Confirm',
     provider: 'Bank BRI',
   },
   {
     id: 'credit_card',
-    name: 'Kartu Kredit / Debit Online',
+    name: 'Credit / Online Debit Card',
     category: 'card',
-    description: 'Visa, Mastercard, JCB berlogo 3D-Secure',
-    badge: 'Enkripsi 256-Bit',
+    description: 'Visa, Mastercard, JCB with 3D-Secure verification',
+    badge: '256-Bit Encrypted',
     provider: 'Visa / Mastercard',
   },
   {
     id: 'instant_paid',
-    name: 'Simulasi Bayar Lunas (Konfirmasi Otomatis)',
+    name: 'Instant Pay Simulation (Auto Confirmed)',
     category: 'instant',
-    description: 'Verifikasi pembayaran langsung lunas untuk pesanan Anda',
-    badge: 'Langsung Lunas',
+    description: 'Immediate payment confirmation for your order',
+    badge: 'Instant Paid',
     provider: 'SALAH SKENA Pay',
   },
 ];
@@ -106,15 +106,15 @@ export default function PaymentOptions({
       <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
         <div>
           <h2 className="font-[family-name:var(--font-playfair)] text-xl font-bold text-[#F4EBD9]">
-            Metode Pembayaran
+            Payment Method
           </h2>
           <p className="text-xs text-[#F4EBD9]/60 font-mono mt-0.5">
-            PILIH OPSI PEMBAYARAN YANG ANDA INGINKAN
+            SELECT YOUR PREFERRED PAYMENT OPTION
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Aman & Terverifikasi</span>
+          <span>Safe &amp; Verified</span>
         </div>
       </div>
 
@@ -191,8 +191,8 @@ export default function PaymentOptions({
 
       {/* Security Footer Notice */}
       <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-[#F4EBD9]/50">
-        <span>Bebas biaya admin transaksi</span>
-        <span>Enkripsi TLS 1.3 Terlindungi</span>
+        <span>Zero transaction admin fees</span>
+        <span>Protected by TLS 1.3 Encryption</span>
       </div>
     </div>
   );

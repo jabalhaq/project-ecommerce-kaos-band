@@ -88,34 +88,34 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            Lunas (Sudah Dibayar)
+            Paid (Confirmed)
           </span>
         );
       case 'PROCESSING':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D97706]/20 border border-[#D97706]/40 text-[#D97706] text-xs font-mono font-bold uppercase tracking-wider">
             <Clock className="w-3.5 h-3.5" />
-            Sedang Diproses Toko
+            Processing Order
           </span>
         );
       case 'SHIPPED':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-mono font-bold uppercase tracking-wider">
             <Truck className="w-3.5 h-3.5" />
-            Dalam Pengiriman
+            In Transit
           </span>
         );
       case 'CANCELLED':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-mono font-bold uppercase tracking-wider">
-            Dibatalkan
+            Cancelled
           </span>
         );
       default:
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono font-bold uppercase tracking-wider">
             <Clock className="w-3.5 h-3.5" />
-            Menunggu Pembayaran
+            Pending Payment
           </span>
         );
     }
@@ -139,7 +139,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                 : 'bg-white/[0.03] text-[#F4EBD9]/70 hover:text-[#F4EBD9] hover:bg-white/[0.06]'
             }`}
           >
-            Semua ({orders.length})
+            All ({orders.length})
           </button>
           <button
             onClick={() => setActiveTab('PAID')}
@@ -149,7 +149,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                 : 'bg-white/[0.03] text-emerald-400/80 hover:text-emerald-300 hover:bg-emerald-500/10'
             }`}
           >
-            Sudah Dibayar ({paidCount})
+            Paid ({paidCount})
           </button>
           <button
             onClick={() => setActiveTab('SHIPPED')}
@@ -159,7 +159,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                 : 'bg-white/[0.03] text-sky-400/80 hover:text-sky-300 hover:bg-sky-500/10'
             }`}
           >
-            Sedang Dikirim ({shippingCount})
+            Shipped ({shippingCount})
           </button>
           <button
             onClick={() => setActiveTab('PENDING_PAYMENT')}
@@ -169,7 +169,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                 : 'bg-white/[0.03] text-amber-300/80 hover:text-amber-200 hover:bg-amber-500/10'
             }`}
           >
-            Menunggu Pembayaran ({pendingCount})
+            Pending Payment ({pendingCount})
           </button>
         </div>
 
@@ -178,7 +178,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F4EBD9]/40" />
           <input
             type="text"
-            placeholder="Cari berdasarkan nomor pesanan, judul kaos, atau kurir..."
+            placeholder="Search by order number, product title, or courier..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 bg-[#0e0e0e]/80 border border-white/10 rounded-xl text-xs font-mono text-[#F4EBD9] placeholder:text-[#F4EBD9]/40 outline-none focus:border-[#D97706] transition-all"
@@ -194,20 +194,20 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
           </div>
           <h3 className="text-lg font-bold text-[#F4EBD9] font-mono">
             {searchTerm || activeTab !== 'ALL'
-              ? 'Tidak Ada Pesanan yang Sesuai'
-              : 'Belum Ada Pesanan yang Terdaftar'}
+              ? 'No Matching Orders Found'
+              : 'No Orders Found'}
           </h3>
           <p className="text-xs text-[#F4EBD9]/60 max-w-sm mx-auto font-sans">
             {searchTerm || activeTab !== 'ALL'
-              ? 'Coba ubah filter kategori atau kata kunci pencarian Anda.'
-              : 'Anda belum memiliki transaksi pembelian. Silakan jelajahi koleksi kaos band langka di katalog toko.'}
+              ? 'Try adjusting your status filter or search query.'
+              : 'You have not placed any orders yet. Explore our rare band merch archive in the shop.'}
           </p>
           <div className="pt-2">
             <Link
               href="/shop"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D97706] text-[#121212] font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#F4EBD9] transition-all"
             >
-              Jelajahi Katalog Shop <ArrowRight className="w-4 h-4" />
+              Explore Shop Catalog <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
@@ -227,7 +227,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                   <div className="space-y-1">
                     <span className="text-[10px] font-mono text-[#D97706] uppercase tracking-widest block font-bold">
-                      Nomor Pesanan
+                      Order Number
                     </span>
                     <span className="font-mono text-sm font-bold text-[#F4EBD9]">
                       #{orderNum}
@@ -235,14 +235,13 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                     <div className="flex items-center gap-2 text-[11px] font-mono text-[#F4EBD9]/50">
                       <Clock className="w-3.5 h-3.5" />
                       <span>
-                        {new Date(ord.created_at).toLocaleDateString('id-ID', {
+                        {new Date(ord.created_at).toLocaleDateString('en-US', {
                           day: 'numeric',
                           month: 'long',
                           year: 'numeric',
                           hour: '2-digit',
                           minute: '2-digit',
-                        })}{' '}
-                        WIB
+                        })}
                       </span>
                     </div>
                   </div>
@@ -256,16 +255,16 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                   </div>
                 </div>
 
-                {/* 2. Merchandise Showcase (Menu Melihat Barang Pesanan Kita) */}
+                {/* 2. Merchandise Showcase */}
                 <div className="space-y-3">
                   <span className="text-xs font-mono uppercase tracking-wider text-[#D97706] font-bold block">
-                    Kaos Band yang Dipesan ({items.length} Barang):
+                    Ordered Merchandise ({items.length} {items.length === 1 ? 'Item' : 'Items'}):
                   </span>
 
                   <div className="divide-y divide-white/[0.05] border border-white/[0.08] rounded-xl bg-black/40 p-4 space-y-3">
                     {items.length === 0 ? (
                       <p className="text-xs font-mono text-[#F4EBD9]/50 py-2">
-                        Tidak ada rincian item.
+                        No item details available.
                       </p>
                     ) : (
                       items.map((it) => {
@@ -302,7 +301,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                                 <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-[#D97706] font-bold">
                                   Size {it.product_size}
                                 </span>
-                                <span>Jumlah: {it.quantity}x</span>
+                                <span>Qty: {it.quantity}x</span>
                                 <span>&times;</span>
                                 <span>{formatIDR(it.price_at_purchase)}</span>
                               </div>
@@ -328,12 +327,12 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                     <div className="flex items-center gap-1.5">
                       <Truck className="w-3.5 h-3.5 text-[#D97706]" />
                       <span>
-                        Kurir: <strong className="text-[#F4EBD9]">{ord.shipping_courier?.toUpperCase() || 'JNE'}</strong> ({ord.shipping_service || 'REG'})
+                        Courier: <strong className="text-[#F4EBD9]">{ord.shipping_courier?.toUpperCase() || 'JNE'}</strong> ({ord.shipping_service || 'REG'})
                       </span>
                     </div>
                     {ord.tracking_number && (
                       <div className="text-[11px] text-sky-400">
-                        No. Resi: <strong className="font-mono">{ord.tracking_number}</strong>
+                        Tracking No.: <strong className="font-mono">{ord.tracking_number}</strong>
                       </div>
                     )}
                   </div>
@@ -342,7 +341,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                   <div className="flex items-center gap-4">
                     <div className="text-right">
                       <span className="text-[10px] font-mono text-[#F4EBD9]/50 block uppercase">
-                        Total Tagihan
+                        Order Total
                       </span>
                       <span className="font-mono text-base font-bold text-[#D97706]">
                         {formatIDR(ord.total_amount)}
@@ -353,7 +352,7 @@ export default function CustomerOrdersClient({ orders }: CustomerOrdersClientPro
                       href={`/account/orders/${ord.id}`}
                       className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-[#D97706] text-[#F4EBD9] hover:text-[#121212] border border-white/10 hover:border-[#D97706] text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-1.5"
                     >
-                      <span>Lihat Rincian</span>
+                      <span>View Details</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

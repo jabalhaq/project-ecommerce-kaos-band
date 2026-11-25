@@ -30,7 +30,7 @@ const DEFAULT_PRESETS = [
 export default function ProductImageUploader({
   value,
   onChange,
-  label = 'Foto / Gambar Merchandise Kaos',
+  label = 'Merchandise Product Image',
   presets = DEFAULT_PRESETS,
 }: ProductImageUploaderProps) {
   const [mode, setMode] = useState<'upload' | 'manual'>('upload');
@@ -46,13 +46,13 @@ export default function ProductImageUploader({
 
     // Validate type
     if (!file.type.startsWith('image/')) {
-      setError('File harus berformat gambar (PNG, JPG, WEBP, AVIF).');
+      setError('File must be an image (PNG, JPG, WEBP, AVIF).');
       return;
     }
 
     // Validate size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      setError('Ukuran file maksimal 10MB.');
+      setError('Maximum file size is 10MB.');
       return;
     }
 
@@ -70,13 +70,13 @@ export default function ProductImageUploader({
 
       const data = await res.json();
       if (!res.ok || data.error) {
-        throw new Error(data.error || 'Gagal mengupload gambar.');
+        throw new Error(data.error || 'Failed to upload image.');
       }
 
       onChange(data.url);
       setPreviewName(data.fileName || file.name);
     } catch (err: any) {
-      setError(err?.message || 'Terjadi kesalahan saat upload gambar.');
+      setError(err?.message || 'An error occurred while uploading image.');
     } finally {
       setUploading(false);
     }
@@ -126,7 +126,7 @@ export default function ProductImageUploader({
             }`}
           >
             <UploadCloud className="w-3.5 h-3.5" />
-            <span>Upload File Kaos</span>
+            <span>Upload Image</span>
           </button>
           <button
             type="button"
@@ -138,7 +138,7 @@ export default function ProductImageUploader({
             }`}
           >
             <LinkIcon className="w-3.5 h-3.5" />
-            <span>URL / Preset</span>
+            <span>URL / Presets</span>
           </button>
         </div>
       </div>
@@ -169,10 +169,10 @@ export default function ProductImageUploader({
               <div className="py-6 flex flex-col items-center gap-3">
                 <Loader2 className="w-8 h-8 text-[#D97706] animate-spin" />
                 <p className="text-xs font-mono uppercase tracking-wider text-[#F4EBD9]">
-                  Mengupload gambar kaos ke server...
+                  Uploading product image to server...
                 </p>
                 <span className="text-[10px] text-[#F4EBD9]/50 font-mono">
-                  Menyimpan file dan mengoptimasi resolusi
+                  Saving file and optimizing resolution
                 </span>
               </div>
             ) : (
@@ -182,17 +182,17 @@ export default function ProductImageUploader({
                 </div>
                 <div>
                   <p className="text-sm font-bold text-[#F4EBD9]">
-                    Klik untuk pilih gambar atau tarik file ke sini
+                    Click to choose an image or drag &amp; drop here
                   </p>
                   <p className="text-[11px] text-[#F4EBD9]/60 font-mono mt-1">
-                    Format: JPG, PNG, WEBP, AVIF • Maksimal 10MB
+                    Formats: JPG, PNG, WEBP, AVIF • Max 10MB
                   </p>
                 </div>
                 <button
                   type="button"
                   className="mt-1 px-4 py-1.5 rounded-lg bg-white/10 hover:bg-[#D97706] hover:text-black text-[#F4EBD9] text-xs font-mono font-bold transition-all border border-white/15"
                 >
-                  Pilih Foto Kaos Dari Komputer
+                  Choose Image From Computer
                 </button>
               </div>
             )}
@@ -208,14 +208,14 @@ export default function ProductImageUploader({
               type="text"
               value={value}
               onChange={(e) => onChange(e.target.value)}
-              placeholder="/images/merch/... atau URL eksternal (https://...)"
+              placeholder="/images/merch/... or external URL (https://...)"
               className="flex-1 bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all"
             />
           </div>
 
           {presets && presets.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[10px] text-[#F4EBD9]/50 font-mono">Preset Koleksi:</span>
+              <span className="text-[10px] text-[#F4EBD9]/50 font-mono">Collection Presets:</span>
               {presets.map((item) => (
                 <button
                   key={item.url}
@@ -250,7 +250,7 @@ export default function ProductImageUploader({
             <div className="w-16 h-16 rounded-lg bg-black border border-white/15 overflow-hidden shrink-0 flex items-center justify-center relative shadow-inner">
               <img
                 src={value}
-                alt="Kaos Preview"
+                alt="Product Preview"
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = 'none';
@@ -260,13 +260,13 @@ export default function ProductImageUploader({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[#D97706] text-xs font-mono font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Gambar Kaos Aktif</span>
+                <span>Active Product Image</span>
               </div>
               <p className="text-[11px] font-mono text-[#F4EBD9]/70 truncate max-w-[280px] sm:max-w-md mt-0.5" title={value}>
                 {previewName || value}
               </p>
               <p className="text-[10px] font-mono text-[#F4EBD9]/40 mt-0.5">
-                Path: {value.startsWith('/') ? 'Lokal / Server' : 'Cloud / Storage'}
+                Path: {value.startsWith('/') ? 'Local / Server' : 'Cloud / Storage'}
               </p>
             </div>
           </div>
@@ -276,10 +276,10 @@ export default function ProductImageUploader({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="p-2 rounded-lg bg-white/05 hover:bg-white/10 text-[#F4EBD9]/80 hover:text-[#D97706] border border-white/10 text-xs font-mono flex items-center gap-1 transition-all"
-              title="Ganti gambar"
+              title="Change image"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Ganti</span>
+              <span className="hidden sm:inline">Change</span>
             </button>
             <button
               type="button"
@@ -288,7 +288,7 @@ export default function ProductImageUploader({
                 setPreviewName(null);
               }}
               className="p-2 rounded-lg bg-red-950/30 hover:bg-red-900/40 text-red-400 border border-red-500/20 text-xs font-mono transition-all"
-              title="Hapus gambar"
+              title="Remove image"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>

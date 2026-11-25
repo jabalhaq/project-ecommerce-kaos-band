@@ -99,7 +99,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     className="w-full bg-white/[0.04] border border-white/10 text-[#F4EBD9]/40 py-4 font-mono font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-2 cursor-not-allowed"
                   >
                     <Lock className="h-4 w-4" />
-                    Checkout Dinonaktifkan (Akun Admin)
+                    Checkout Disabled (Admin Account)
                   </button>
                 ) : (
                   <>

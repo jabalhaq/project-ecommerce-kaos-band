@@ -37,6 +37,23 @@ export default function NewProductClientForm({
   const [stockXL, setStockXL] = useState(10);
   const [stockXXL, setStockXXL] = useState(5);
 
+  const selectedCategoryObj = categories.find((c) => c.id === categoryId);
+  const isAccessoryCategory = Boolean(
+    selectedCategoryObj?.name?.toLowerCase().includes('accessor')
+  );
+
+  const handleCategoryChange = (nextCategoryId: string) => {
+    setCategoryId(nextCategoryId);
+    const nextCat = categories.find((c) => c.id === nextCategoryId);
+    if (nextCat?.name?.toLowerCase().includes('accessor')) {
+      setStockXL(0);
+      setStockXXL(0);
+    } else if (stockXL === 0 && stockXXL === 0) {
+      setStockXL(10);
+      setStockXXL(5);
+    }
+  };
+
   const presets = [
     { label: 'Midnight Ravens Tee', url: '/images/merch/midnight-ravens-tee.jpg' },
     { label: 'Black Velvet Vinyl', url: '/images/merch/black-velvet-vinyl.jpg' },
@@ -86,7 +103,7 @@ export default function NewProductClientForm({
       router.push('/admin/products');
       router.refresh();
     } catch (err: any) {
-      alert(err.message || 'Gagal merilis produk baru');
+      alert(err.message || 'Failed to publish new product');
       setLoading(false);
     }
   };
@@ -122,7 +139,7 @@ export default function NewProductClientForm({
       {/* Slug */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-          URL Slug (Auto-generated jika dikosongkan)
+          URL Slug (Auto-generated if blank)
         </label>
         <input
           value={slug}
@@ -135,13 +152,13 @@ export default function NewProductClientForm({
       {/* Description */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-          Deskripsi Produk
+          Product Description
         </label>
         <textarea
           rows={3}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Dibuat dari 240 GSM combed cotton vintage wash dengan distressed print..."
+          placeholder="Crafted from heavyweight 240 GSM vintage-washed combed cotton with distressed print..."
           className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none transition-all placeholder:text-[#F4EBD9]/25"
         />
       </div>
@@ -149,7 +166,7 @@ export default function NewProductClientForm({
       {/* Origin Type */}
       <div>
         <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-          Asal Produksi
+          Production Origin
         </label>
         <select
           value={originType}
@@ -165,11 +182,11 @@ export default function NewProductClientForm({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-            Kategori
+            Category
           </label>
           <select
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
+            onChange={(e) => handleCategoryChange(e.target.value)}
             required
             className="w-full bg-black/50 border border-white/10 text-[#F4EBD9] p-3 text-xs font-mono rounded-lg outline-none focus:border-[#D97706]"
           >
@@ -182,7 +199,7 @@ export default function NewProductClientForm({
         </div>
         <div>
           <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-            Genre Musik
+            Music Genre
           </label>
           <select
             value={genreId}
@@ -203,7 +220,7 @@ export default function NewProductClientForm({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-            Harga Crate (IDR) <span className="text-[#D97706]">*</span>
+            Crate Price (IDR) <span className="text-[#D97706]">*</span>
           </label>
           <input
             type="number"
@@ -216,7 +233,7 @@ export default function NewProductClientForm({
         </div>
         <div>
           <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-            Berat Pengiriman (Gram)
+            Shipping Weight (Grams)
           </label>
           <input
             type="number"
@@ -234,14 +251,19 @@ export default function NewProductClientForm({
         value={imageUrl}
         onChange={setImageUrl}
         presets={presets}
-        label="Foto / Gambar Kaos Merchandise"
+        label="Merchandise Product Image"
       />
 
       {/* Stock Matrix per Size */}
       <fieldset className="border border-white/10 rounded-xl p-4 bg-black/30 space-y-3">
         <legend className="text-xs font-mono uppercase tracking-widest text-[#D97706] px-2 font-bold">
-          Stok Fisik per Ukuran (Pcs)
+          Physical Stock per Size (Pcs)
         </legend>
+        <p className="text-[11px] font-mono text-[#F4EBD9]/55">
+          {isAccessoryCategory
+            ? 'Accessories size chart covers S (53–55 cm), M (56–58 cm), and L (59–61 cm). XL & XXL default to 0.'
+            : 'T-Shirt size chart covers S (46–48×66–68 cm) through XXL (58–60×76–79 cm).'}
+        </p>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono">
           <div className="p-2.5 rounded-lg bg-zinc-950 border border-white/05 text-center">
             <label className="block text-xs font-bold text-[#F4EBD9] mb-1">Size S</label>
@@ -296,7 +318,7 @@ export default function NewProductClientForm({
         </div>
 
         <div className="text-[11px] text-[#F4EBD9]/50 text-right pt-1 font-mono">
-          Total Stok Drop:{' '}
+          Total Drop Stock:{' '}
           <span className="text-[#D97706] font-bold">
             {Number(stockS) + Number(stockM) + Number(stockL) + Number(stockXL) + Number(stockXXL)} pcs
           </span>

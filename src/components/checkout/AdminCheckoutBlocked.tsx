@@ -17,10 +17,10 @@ export default function AdminCheckoutBlocked({ email }: AdminCheckoutBlockedProp
 
       <div className="space-y-2">
         <h2 className="text-xl font-bold text-[#F4EBD9] font-mono">
-          Checkout Dinonaktifkan
+          Checkout Disabled
         </h2>
         <p className="text-xs text-[#F4EBD9]/60 font-mono">
-          Akun admin (<span className="text-[#D97706]">{email}</span>) tidak dapat melakukan transaksi pembelian.
+          Admin accounts (<span className="text-[#D97706]">{email}</span>) cannot place purchase transactions.
         </p>
       </div>
 
@@ -29,13 +29,13 @@ export default function AdminCheckoutBlocked({ email }: AdminCheckoutBlockedProp
           href="/admin"
           className="w-full px-4 py-2.5 rounded-lg bg-[#D97706] text-[#121212] font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#F4EBD9] transition"
         >
-          Ke Halaman Admin
+          Go to Admin Dashboard
         </Link>
         <Link
           href="/"
           className="w-full px-4 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#F4EBD9] font-mono text-xs uppercase tracking-wider transition"
         >
-          Kembali ke Beranda
+          Back to Home
         </Link>
       </div>
     </div>

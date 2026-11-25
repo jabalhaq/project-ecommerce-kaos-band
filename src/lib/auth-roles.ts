@@ -1,10 +1,10 @@
 // src/lib/auth-roles.ts
 
 export const ADMIN_RESTRICTION_MESSAGE =
-  'Akun admin tidak dapat melakukan transaksi.';
+  'Admin accounts cannot place purchase transactions.';
 
 export const ADMIN_REGISTRATION_RESTRICTION =
-  'Email ini khusus admin toko. Silakan gunakan email lain untuk mendaftar sebagai customer.';
+  'This email is reserved for store administrators. Please use a different email to register as a customer.';
 
 /**
  * Checks whether an email belongs to an administrator.

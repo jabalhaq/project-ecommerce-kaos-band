@@ -51,17 +51,20 @@ function formatAdminError(e: unknown): string {
     if (obj.message) {
       if (obj.code === '23505') {
         if (obj.details?.includes('sku') || obj.message?.includes('sku')) {
-          return 'Kode SKU produk sudah pernah digunakan. Mohon gunakan SKU yang berbeda.';
+          return 'Product SKU code is already in use. Please use a different SKU.';
         }
         if (obj.details?.includes('slug') || obj.message?.includes('slug')) {
-          return 'Slug atau judul produk sudah ada di katalog. Mohon ubah judul produk.';
+          return 'Product slug or title already exists in the catalog. Please use a different title.';
         }
+      }
+      if (obj.code === '23503') {
+        return 'This record is still referenced by another transaction and cannot be deleted directly.';
       }
       return obj.details ? `${obj.message} (${obj.details})` : obj.message;
     }
     return JSON.stringify(e);
   }
-  return String(e) || 'Terjadi kesalahan pada sistem admin';
+  return String(e) || 'An unexpected error occurred in the admin system';
 }
 
 // ── Products ──────────────────────────────────────────────────────────────────
@@ -134,6 +137,7 @@ export async function createProduct(input: CreateProductInput) {
       }
     }
 
+    revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/products');
     revalidatePath('/shop');
@@ -155,6 +159,7 @@ export async function updateProduct(productId: string, update: ProductUpdate) {
       .select('*')
       .single();
     if (error) throw error;
+    revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/products');
     revalidatePath('/shop');
@@ -176,6 +181,7 @@ export async function toggleProductActive(productId: string, currentStatus: bool
       .select('*')
       .single();
     if (error) throw error;
+    revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/products');
     revalidatePath('/shop');
@@ -199,6 +205,74 @@ export interface UpdateProductFullInput {
   is_active?: boolean;
   image_url?: string;
   variants?: { size: ShirtSize; sku?: string; stock_quantity: number }[];
+}
+
+async function syncProductVariantStocks(
+  supabase: any,
+  productId: string,
+  variants: { size: ShirtSize; sku?: string; stock_quantity: number }[],
+  slugHint?: string
+) {
+  const { data: existingVariants, error: fetchErr } = await (supabase.from('product_variants') as any)
+    .select('id, size, sku')
+    .eq('product_id', productId);
+  if (fetchErr) throw fetchErr;
+
+  let resolvedSlug = slugHint;
+  if (!resolvedSlug) {
+    const { data: prodRow } = await (supabase.from('products') as any)
+      .select('slug')
+      .eq('id', productId)
+      .maybeSingle();
+    resolvedSlug = prodRow?.slug || productId;
+  }
+
+  const existingBySize = new Map<string, { id: string; sku: string | null }>();
+  for (const row of existingVariants ?? []) {
+    if (row?.size) {
+      existingBySize.set(String(row.size).toUpperCase(), {
+        id: row.id,
+        sku: row.sku,
+      });
+    }
+  }
+
+  const prefix =
+    (resolvedSlug || 'PROD')
+      .replace(/[^a-z0-9]/gi, '')
+      .slice(0, 6)
+      .toUpperCase() || 'PROD';
+
+  for (const v of variants) {
+    const normalizedSize = String(v.size).toUpperCase() as ShirtSize;
+    const stockQty = Math.max(0, Math.floor(Number(v.stock_quantity) || 0));
+    const existing = existingBySize.get(normalizedSize);
+
+    if (existing) {
+      // Update by primary key ID so existing SKU is preserved and never collides on UNIQUE(sku)
+      const { error: updErr } = await (supabase.from('product_variants') as any)
+        .update({ stock_quantity: stockQty })
+        .eq('id', existing.id);
+      if (updErr) throw updErr;
+    } else if (stockQty > 0) {
+      // Insert new size variant only when stock > 0, using collision-safe salted SKU
+      const salt = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const generatedSku = v.sku || `${prefix}-${salt}-${normalizedSize}`;
+      const { error: insErr } = await (supabase.from('product_variants') as any).insert({
+        product_id: productId,
+        size: normalizedSize,
+        sku: generatedSku,
+        stock_quantity: stockQty,
+      });
+      if (insErr) throw insErr;
+    }
+  }
+
+  const { data: freshVariants, error: freshErr } = await (supabase.from('product_variants') as any)
+    .select('id, size, sku, stock_quantity')
+    .eq('product_id', productId);
+  if (freshErr) throw freshErr;
+  return freshVariants ?? [];
 }
 
 export async function updateProductFull(productId: string, input: UpdateProductFullInput) {
@@ -225,41 +299,37 @@ export async function updateProductFull(productId: string, input: UpdateProductF
 
     // 2. Update/upsert primary image if provided
     if (image_url) {
-      const { data: existingImgs } = await (supabase.from('product_images') as any)
+      const { data: existingImgs, error: imgFetchErr } = await (supabase.from('product_images') as any)
         .select('id')
         .eq('product_id', productId);
+      if (imgFetchErr) throw imgFetchErr;
+
       if (existingImgs && existingImgs.length > 0) {
-        await (supabase.from('product_images') as any)
+        const { error: imgUpdErr } = await (supabase.from('product_images') as any)
           .update({ image_url, is_primary: true })
           .eq('id', existingImgs[0].id);
+        if (imgUpdErr) throw imgUpdErr;
       } else {
-        await (supabase.from('product_images') as any).insert({
+        const { error: imgInsErr } = await (supabase.from('product_images') as any).insert({
           product_id: productId,
           image_url,
           is_primary: true,
         });
+        if (imgInsErr) throw imgInsErr;
       }
     }
 
-    // 3. Upsert variants
+    // 3. Sync variants stock cleanly without overwriting existing SKUs
+    let updatedVariants: any[] = [];
     if (variants && variants.length > 0) {
-      for (const v of variants) {
-        await (supabase.from('product_variants') as any).upsert(
-          {
-            product_id: productId,
-            size: v.size,
-            sku: v.sku || `${input.slug.slice(0, 8).toUpperCase()}-${v.size}`,
-            stock_quantity: v.stock_quantity,
-          },
-          { onConflict: 'product_id,size' }
-        );
-      }
+      updatedVariants = await syncProductVariantStocks(supabase, productId, variants, input.slug);
     }
 
+    revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/products');
     revalidatePath('/shop');
-    return { product };
+    return { product, variants: updatedVariants };
   } catch (e: unknown) {
     const msg = formatAdminError(e);
     console.error('updateProductFull error:', msg);
@@ -274,21 +344,13 @@ export async function updateProductVariantsStock(
   try {
     const supabase = await requireAdmin();
 
-    for (const item of variantStocks) {
-      await (supabase.from('product_variants') as any).upsert(
-        {
-          product_id: productId,
-          size: item.size,
-          stock_quantity: item.stock_quantity,
-        },
-        { onConflict: 'product_id,size' }
-      );
-    }
+    const updatedVariants = await syncProductVariantStocks(supabase, productId, variantStocks);
 
+    revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/products');
     revalidatePath('/shop');
-    return { success: true };
+    return { success: true, variants: updatedVariants };
   } catch (e: unknown) {
     const msg = formatAdminError(e);
     console.error('updateProductVariantsStock error:', msg);
@@ -299,15 +361,42 @@ export async function updateProductVariantsStock(
 export async function deleteProduct(productId: string) {
   try {
     const supabase = await requireAdmin();
-    // Cascade delete variants and images first if foreign keys aren't cascaded
-    await (supabase.from('product_images') as any).delete().eq('product_id', productId);
-    await (supabase.from('product_variants') as any).delete().eq('product_id', productId);
+
+    // 1. Collect variant IDs so we can preserve order history before removing catalog variants
+    const { data: variants, error: varFetchErr } = await (supabase.from('product_variants') as any)
+      .select('id')
+      .eq('product_id', productId);
+    if (varFetchErr) throw varFetchErr;
+
+    const variantIds = (variants ?? []).map((v: { id: string }) => v.id).filter(Boolean);
+
+    // 2. Detach order_items.variant_id (set null) so historical orders remain intact (title/size/price snapshots stay)
+    if (variantIds.length > 0) {
+      const { error: unlinkErr } = await (supabase.from('order_items') as any)
+        .update({ variant_id: null })
+        .in('variant_id', variantIds);
+      if (unlinkErr) throw unlinkErr;
+    }
+
+    // 3. Delete dependent variants and images before removing the product record
+    const { error: varDelErr } = await (supabase.from('product_variants') as any)
+      .delete()
+      .eq('product_id', productId);
+    if (varDelErr) throw varDelErr;
+
+    const { error: imgDelErr } = await (supabase.from('product_images') as any)
+      .delete()
+      .eq('product_id', productId);
+    if (imgDelErr) throw imgDelErr;
+
     const { error } = await (supabase.from('products') as any).delete().eq('id', productId);
     if (error) throw error;
 
+    revalidatePath('/');
     revalidatePath('/admin');
     revalidatePath('/admin/products');
     revalidatePath('/shop');
+    revalidatePath('/account/orders');
     return { success: true };
   } catch (e: unknown) {
     const msg = formatAdminError(e);

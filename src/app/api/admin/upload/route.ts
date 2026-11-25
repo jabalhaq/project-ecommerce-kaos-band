@@ -11,13 +11,13 @@ export async function POST(req: NextRequest) {
     const file = formData.get('file') as File | null;
 
     if (!file) {
-      return NextResponse.json({ error: 'File gambar wajib dipilih' }, { status: 400 });
+      return NextResponse.json({ error: 'Please select an image file to upload' }, { status: 400 });
     }
 
     // Validate mime type
     if (!file.type.startsWith('image/')) {
       return NextResponse.json(
-        { error: 'File yang dipilih harus berupa gambar (JPG, PNG, WEBP, AVIF, GIF)' },
+        { error: 'Selected file must be an image (JPG, PNG, WEBP, AVIF, GIF)' },
         { status: 400 }
       );
     }
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     const MAX_SIZE = 10 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { error: 'Ukuran file gambar melebihi batas maksimal 10MB' },
+        { error: 'Image file size exceeds the 10MB maximum limit' },
         { status: 400 }
       );
     }
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error('API /admin/upload error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Gagal mengupload gambar kaos' },
+      { error: error?.message || 'Failed to upload product image' },
       { status: 500 }
     );
   }

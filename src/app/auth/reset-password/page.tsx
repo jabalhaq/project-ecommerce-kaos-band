@@ -74,12 +74,12 @@ function ResetPasswordForm() {
     setError(null);
 
     if (password.length < 6) {
-      setError('Kata sandi baru minimal harus 6 karakter.');
+      setError('New password must be at least 6 characters.');
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Konfirmasi kata sandi tidak cocok.');
+      setError('Password confirmation does not match.');
       return;
     }
 
@@ -112,7 +112,7 @@ function ResetPasswordForm() {
         router.refresh();
       }, 2000);
     } catch (err: any) {
-      setError(err?.message || 'Gagal memperbarui kata sandi.');
+      setError(err?.message || 'Failed to update password.');
     } finally {
       setLoading(false);
     }
@@ -130,7 +130,7 @@ function ResetPasswordForm() {
           href="/auth/login"
           className="text-[11px] font-mono text-[#F4EBD9]/60 hover:text-[#D97706] transition-colors"
         >
-          Masuk
+          Sign In
         </Link>
       </div>
 
@@ -144,7 +144,7 @@ function ResetPasswordForm() {
         </div>
 
         <h1 className="font-[family-name:var(--font-playfair)] text-2xl sm:text-3xl font-black text-[#F4EBD9] tracking-wide">
-          Atur Kata Sandi Baru
+          Set New Password
         </h1>
         <p className="text-xs text-[#F4EBD9]/60 font-mono mt-1">
           RECOVERY CREDENTIALS // COLLECTOR VAULT
@@ -155,7 +155,7 @@ function ResetPasswordForm() {
         <div className="py-12 flex flex-col items-center justify-center space-y-3">
           <div className="w-6 h-6 border-2 border-[#D97706] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-mono text-[#D97706] uppercase tracking-wider">
-            Memverifikasi Tautan Pemulihan...
+            Verifying Recovery Link...
           </p>
         </div>
       ) : hasSession === false && !success ? (
@@ -163,17 +163,17 @@ function ResetPasswordForm() {
           <div className="p-4 rounded-xl bg-amber-950/30 border border-[#D97706]/30 text-amber-300 text-xs font-mono space-y-2">
             <div className="flex items-center gap-2 font-bold text-[#D97706]">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>Sesi Reset Belum Ditemukan</span>
+              <span>Recovery Session Not Found</span>
             </div>
             <p className="text-[#F4EBD9]/70 leading-relaxed">
-              Tautan pemulihan kata sandi harus dibuka melalui tautan yang dikirimkan ke email Anda. Silakan minta tautan baru jika Anda belum membukanya.
+              The password recovery link must be opened directly from your email. Please request a new reset link if needed.
             </p>
           </div>
           <Link
             href="/auth/login"
             className="w-full py-3 bg-[#D97706] hover:bg-[#F4EBD9] text-[#121212] font-mono font-black uppercase text-xs tracking-wider rounded-lg flex items-center justify-center gap-2 transition-all shadow-md"
           >
-            <span>Kembali ke Halaman Masuk</span>
+            <span>Back to Sign In</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -183,16 +183,16 @@ function ResetPasswordForm() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-[#F4EBD9]">Kata Sandi Berhasil Diperbarui!</h3>
+            <h3 className="text-lg font-bold text-[#F4EBD9]">Password Updated Successfully!</h3>
             <p className="text-xs text-[#F4EBD9]/70 font-mono mt-1">
-              Kredensial akun Anda telah diperbarui. Mengalihkan Anda ke panel akun...
+              Your account credentials have been updated. Redirecting you to your account...
             </p>
           </div>
           <Link
             href="/account"
             className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#D97706] text-black font-mono font-bold text-xs uppercase rounded-lg hover:bg-white transition-all shadow-md"
           >
-            <span>Buka Akun Saya Sekarang</span>
+            <span>Go to My Account</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -200,7 +200,7 @@ function ResetPasswordForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-              Kata Sandi Baru
+              New Password
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#F4EBD9]/40" />
@@ -210,7 +210,7 @@ function ResetPasswordForm() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder="Minimum 6 characters"
                 className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] pl-10 pr-4 py-2.5 text-xs font-mono rounded-lg outline-none transition-all placeholder:text-[#F4EBD9]/30"
               />
             </div>
@@ -218,7 +218,7 @@ function ResetPasswordForm() {
 
           <div>
             <label className="block text-xs font-mono uppercase tracking-wider text-[#F4EBD9]/70 mb-1.5">
-              Konfirmasi Kata Sandi Baru
+              Confirm New Password
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#F4EBD9]/40" />
@@ -228,7 +228,7 @@ function ResetPasswordForm() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Ulangi kata sandi baru"
+                placeholder="Re-enter new password"
                 className="w-full bg-black/50 border border-white/10 hover:border-white/20 focus:border-[#D97706] focus:ring-1 focus:ring-[#D97706]/40 text-[#F4EBD9] pl-10 pr-4 py-2.5 text-xs font-mono rounded-lg outline-none transition-all placeholder:text-[#F4EBD9]/30"
               />
             </div>
@@ -249,7 +249,7 @@ function ResetPasswordForm() {
             {loading ? (
               <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
             ) : (
-              <span>Simpan Kata Sandi Baru</span>
+              <span>Save New Password</span>
             )}
           </button>
         </form>
@@ -266,7 +266,7 @@ export default function ResetPasswordPage() {
       <Suspense
         fallback={
           <div className="text-center font-mono text-xs uppercase tracking-widest text-[#D97706] animate-pulse">
-            Memuat terminal autentikasi...
+            Loading authentication terminal...
           </div>
         }
       >
