@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import AddToCartButton from '@/components/AddToCartButton';
-import { Disc, ArrowLeft, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
+import { Disc, ArrowLeft, ShieldCheck, Truck, BadgeCheck } from 'lucide-react';
 import { detectProductSizeCategory } from '@/lib/size-charts';
 
 interface ProductPageProps {
@@ -258,8 +258,8 @@ async function ProductContent({ slug }: { slug: string }) {
               <span>Nationwide Shipping</span>
             </div>
             <div className="p-3 rounded-xl bg-black/40 border border-white/05 flex flex-col items-center gap-1.5">
-              <RefreshCw className="w-4 h-4 text-[#D97706]" />
-              <span>{isAccessory ? 'Archival Fit S–L' : 'Heavyweight 240 GSM'}</span>
+              <BadgeCheck className="w-4 h-4 text-[#D97706]" />
+              <span>100% Original Merch</span>
             </div>
           </div>
         </div>

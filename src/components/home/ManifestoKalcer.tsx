@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { Disc3, ShieldCheck, Layers, Radio, Check, ArrowRight } from 'lucide-react';
+import ScrollTaperSection from '@/components/home/ScrollTaperSection';
 
 export default function ManifestoKalcer() {
   const [email, setEmail] = useState('');
@@ -17,10 +17,11 @@ export default function ManifestoKalcer() {
   };
 
   return (
-    <section className="relative px-4 sm:px-6 lg:px-8 py-20 lg:py-28 max-w-7xl mx-auto w-full border-t border-[#F4EBD9]/10">
-      {/* Editorial Banner */}
-      <div className="bg-[#141414] border border-[#F4EBD9]/15 p-8 sm:p-12 lg:p-16 relative overflow-hidden shadow-2xl">
-        {/* Ambient Amber Glow */}
+    <ScrollTaperSection
+      containerClassName="bg-[#141414] border border-[#F4EBD9]/15 p-8 sm:p-12 lg:p-16 shadow-2xl"
+      offset={['end end', 'end 0.65']}
+    >
+      {/* Ambient Amber Glow */}
         <div className="absolute top-0 right-0 w-80 h-80 bg-[#D97706]/10 rounded-full blur-[100px] pointer-events-none" />
 
         {/* Top Stamp */}
@@ -125,7 +126,6 @@ export default function ManifestoKalcer() {
             </form>
           )}
         </div>
-      </div>
-    </section>
+    </ScrollTaperSection>
   );
 }

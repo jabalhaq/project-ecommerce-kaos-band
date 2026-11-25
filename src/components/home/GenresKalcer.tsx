@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Flame, Zap, Disc3, Radio, ArrowUpRight, Sparkles } from 'lucide-react';
+import BorderBeamLinkCard from '@/components/ui/BorderBeamCard';
 
 const GENRES_KALCER = [
   {
@@ -14,7 +14,7 @@ const GENRES_KALCER = [
     cat: 'ARC-MTL-01',
     description: 'Double-kick blast fury, distorted Marshall stacks, and weathered 90s world tour graveyard tees.',
     accent: '#D97706',
-    border: 'border-[#D97706]/40',
+    border: 'bg-[#D97706]/40',
     bg: 'from-zinc-950 via-zinc-900/90 to-black',
   },
   {
@@ -25,7 +25,7 @@ const GENRES_KALCER = [
     cat: 'ARC-PNK-02',
     description: 'Fast power chords, screenprinted safety-pin aesthetics, raw underground zine attitude and grit.',
     accent: '#EF4444',
-    border: 'border-[#EF4444]/30',
+    border: 'bg-[#EF4444]/30',
     bg: 'from-zinc-950 via-neutral-900/90 to-black',
   },
   {
@@ -36,7 +36,7 @@ const GENRES_KALCER = [
     cat: 'ARC-GRG-03',
     description: 'Fuzz-soaked drop-D overdrive, moody Pacific Northwest riffs, and authentically faded vintage garments.',
     accent: '#EAB308',
-    border: 'border-[#EAB308]/30',
+    border: 'bg-[#EAB308]/30',
     bg: 'from-zinc-950 via-stone-900/90 to-black',
   },
   {
@@ -47,7 +47,7 @@ const GENRES_KALCER = [
     cat: 'ARC-RCK-04',
     description: 'Analog tape fidelity, prism light shows, Abbey Road pedigree, and holy grail 1970s concert merch.',
     accent: '#F59E0B',
-    border: 'border-[#F59E0B]/30',
+    border: 'bg-[#F59E0B]/30',
     bg: 'from-zinc-950 via-zinc-900/90 to-black',
   },
   {
@@ -58,7 +58,7 @@ const GENRES_KALCER = [
     cat: 'ARC-IND-05',
     description: 'Jangle melodies, chorus pedal swirls, nostalgic cassette tape warmth, and authentic underground indie revival.',
     accent: '#38BDF8',
-    border: 'border-[#38BDF8]/30',
+    border: 'bg-[#38BDF8]/30',
     bg: 'from-zinc-950 via-slate-900/90 to-black',
   },
 ];
@@ -93,46 +93,51 @@ export default function GenresKalcer() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
+              className="group relative h-full"
             >
-              <Link
+              <BorderBeamLinkCard
                 href={`/shop?genre=${encodeURIComponent(genre.name)}`}
-                className={`group relative block h-full p-6 sm:p-7 bg-gradient-to-b ${genre.bg} border ${genre.border} hover:border-[#D97706] transition-all duration-500 overflow-hidden shadow-lg hover:shadow-[0_0_35px_rgba(217,119,6,0.2)]`}
+                accent={genre.accent}
+                borderBgClass={genre.border}
+                linkClassName="relative z-10 block h-full p-[1px] overflow-hidden shadow-lg transition-all duration-500"
+                innerClassName={`relative z-10 h-full p-6 sm:p-7 bg-[#121212] bg-gradient-to-b ${genre.bg} overflow-hidden`}
+                beamSize={720}
               >
-                {/* Subtle Vinyl Grooves Ring Background on Hover */}
-                <div className="absolute -bottom-16 -right-16 w-44 h-44 rounded-full border border-white/5 opacity-40 group-hover:opacity-100 group-hover:scale-125 transition-all duration-700 pointer-events-none" />
-                <div className="absolute -bottom-24 -right-24 w-60 h-60 rounded-full border border-white/5 opacity-20 group-hover:opacity-60 transition-all duration-700 pointer-events-none" />
+                  {/* Subtle Vinyl Grooves Ring Background on Hover */}
+                  <div className="absolute -bottom-16 -right-16 w-44 h-44 rounded-full border border-white/5 opacity-40 group-hover:opacity-100 group-hover:scale-125 transition-all duration-700 pointer-events-none" />
+                  <div className="absolute -bottom-24 -right-24 w-60 h-60 rounded-full border border-white/5 opacity-20 group-hover:opacity-60 transition-all duration-700 pointer-events-none" />
 
-                {/* Top Bar: Catalog No & Icon */}
-                <div className="flex items-center justify-between mb-8">
-                  <span className="font-mono text-[10px] tracking-widest text-[#F4EBD9]/40 group-hover:text-[#D97706] transition-colors">
-                    {genre.cat}
-                  </span>
-                  <div className="w-10 h-10 rounded-sm bg-black/60 border border-[#F4EBD9]/15 flex items-center justify-center text-[#F4EBD9] group-hover:text-[#121212] group-hover:bg-[#D97706] transition-all duration-300">
-                    <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
+                  {/* Top Bar: Catalog No & Icon */}
+                  <div className="flex items-center justify-between mb-8">
+                    <span className="font-mono text-[10px] tracking-widest text-[#F4EBD9]/40 group-hover:text-[#D97706] transition-colors">
+                      {genre.cat}
+                    </span>
+                    <div className="w-10 h-10 rounded-sm bg-black/60 border border-[#F4EBD9]/15 flex items-center justify-center text-[#F4EBD9] group-hover:text-[#121212] group-hover:bg-[#D97706] transition-all duration-300">
+                      <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
+                    </div>
                   </div>
-                </div>
 
-                {/* Tag */}
-                <div className="text-[10px] font-mono tracking-widest text-[#D97706] uppercase mb-2">
-                  {genre.tag}
-                </div>
+                  {/* Tag */}
+                  <div className="text-[10px] font-mono tracking-widest text-[#D97706] uppercase mb-2">
+                    {genre.tag}
+                  </div>
 
-                {/* Genre Name */}
-                <h3 className="text-xl sm:text-2xl font-black text-[#F4EBD9] mb-3 group-hover:text-[#D97706] transition-colors">
-                  {genre.title}
-                </h3>
+                  {/* Genre Name */}
+                  <h3 className="text-xl sm:text-2xl font-black text-[#F4EBD9] mb-3 group-hover:text-[#D97706] transition-colors">
+                    {genre.title}
+                  </h3>
 
-                {/* Description */}
-                <p className="text-xs text-[#F4EBD9]/65 leading-relaxed font-sans mb-8">
-                  {genre.description}
-                </p>
+                  {/* Description */}
+                  <p className="text-xs text-[#F4EBD9]/65 leading-relaxed font-sans mb-8">
+                    {genre.description}
+                  </p>
 
-                {/* Bottom Action Indicator */}
-                <div className="pt-4 border-t border-[#F4EBD9]/10 flex items-center justify-between text-xs font-mono tracking-widest text-[#F4EBD9]/70 group-hover:text-[#F4EBD9]">
-                  <span className="uppercase text-[11px]">Dig {genre.name} Crate</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#D97706] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                </div>
-              </Link>
+                  {/* Bottom Action Indicator */}
+                  <div className="pt-4 border-t border-[#F4EBD9]/10 flex items-center justify-between text-xs font-mono tracking-widest text-[#F4EBD9]/70 group-hover:text-[#F4EBD9]">
+                    <span className="uppercase text-[11px]">Dig {genre.name} Crate</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#D97706] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+                  </div>
+              </BorderBeamLinkCard>
             </motion.div>
           );
         })}

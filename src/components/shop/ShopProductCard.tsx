@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Flame, Zap, Disc3, Radio, ArrowRight, ShieldCheck } from 'lucide-react';
+import BorderBeamLinkCard from '@/components/ui/BorderBeamCard';
 
 export interface ShopProductProps {
   id: string;
@@ -65,12 +65,9 @@ export default function ShopProductCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: (index % 6) * 0.06 }}
-      className="h-full"
+      className="group relative h-full"
     >
-      <Link
-        href={`/shop/${slug}`}
-        className="group flex flex-col h-full bg-[#141414] border border-[#F4EBD9]/15 hover:border-[#D97706] transition-all duration-500 overflow-hidden shadow-lg hover:shadow-[0_0_35px_rgba(217,119,6,0.18)]"
-      >
+      <BorderBeamLinkCard href={`/shop/${slug}`}>
         {/* Image Container with Zoom & Vignette */}
         <div className="relative aspect-square w-full bg-zinc-950 overflow-hidden">
           <Image
@@ -148,7 +145,7 @@ export default function ShopProductCard({
             </span>
           </div>
         </div>
-      </Link>
+      </BorderBeamLinkCard>
     </motion.div>
   );
 }

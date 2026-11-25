@@ -101,6 +101,297 @@ function formatIDR(amount: number) {
   }).format(amount);
 }
 
+const HERO_STAGGER_CONTAINER = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.075,
+      delayChildren: 0.04,
+    },
+  },
+};
+
+const HERO_FADE_UP = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.42,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
+
+const VINYL_RIM_SPARKS = [
+  { angle: 18, radiusPct: 51, size: 3, delay: 0, duration: 2.1 },
+  { angle: 74, radiusPct: 54, size: 2.5, delay: 0.5, duration: 2.6 },
+  { angle: 132, radiusPct: 50, size: 2.5, delay: 1.1, duration: 1.9 },
+  { angle: 196, radiusPct: 53, size: 3, delay: 0.3, duration: 2.4 },
+  { angle: 248, radiusPct: 52, size: 2, delay: 0.8, duration: 2.2 },
+  { angle: 312, radiusPct: 54, size: 2.5, delay: 1.4, duration: 2.5 },
+];
+
+const FILM_GRAIN_SVG =
+  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
+/** Renders muted orange lightning streaks and analog film grain behind the hero grid. */
+function HeroBackgroundLayers() {
+  return (
+    <>
+      {/* Subtle Muted Orange Lightning Streaks Behind Grid */}
+      <motion.svg
+        aria-hidden="true"
+        viewBox="0 0 1440 800"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        animate={{ opacity: [0.1, 0.22, 0.12, 0.2, 0.1] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute inset-0 w-full h-full pointer-events-none"
+      >
+        <defs>
+          <linearGradient id="hero-bolt-1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#D97706" stopOpacity="0" />
+            <stop offset="45%" stopColor="#D97706" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="hero-bolt-2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#B45309" stopOpacity="0" />
+            <stop offset="50%" stopColor="#D97706" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M-40 160 L320 265 L270 330 L640 435 L585 495 L980 615"
+          stroke="url(#hero-bolt-1)"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M840 -20 L740 190 L805 225 L675 440 L735 470 L590 740"
+          stroke="url(#hero-bolt-2)"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M1180 60 L1050 250 L1105 280 L955 515"
+          stroke="url(#hero-bolt-1)"
+          strokeWidth="1"
+        />
+      </motion.svg>
+
+      {/* Subtle 35mm Film Grain Texture */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-[0.045] mix-blend-overlay pointer-events-none"
+        style={{ backgroundImage: FILM_GRAIN_SVG }}
+      />
+    </>
+  );
+}
+
+/** Renders the warm glowing "INDIE SOULS." headline accent with intermittent RGB-split glitch bursts. */
+function GlitchIndieTitle() {
+  const [isGlitching, setIsGlitching] = useState(false);
+
+  useEffect(() => {
+    let outerTimer: ReturnType<typeof setTimeout>;
+    let burstTimer: ReturnType<typeof setTimeout>;
+
+    const scheduleGlitch = () => {
+      const waitMs = 2600 + Math.random() * 3000;
+      outerTimer = setTimeout(() => {
+        setIsGlitching(true);
+        burstTimer = setTimeout(() => {
+          setIsGlitching(false);
+          scheduleGlitch();
+        }, 190);
+      }, waitMs);
+    };
+
+    scheduleGlitch();
+    return () => {
+      clearTimeout(outerTimer);
+      clearTimeout(burstTimer);
+    };
+  }, []);
+
+  return (
+    <span className="relative inline-block">
+      {/* Soft Orange Ambient Halo Behind Text */}
+      <span
+        aria-hidden="true"
+        className="absolute -inset-x-3 -inset-y-1 bg-[#D97706]/15 blur-xl rounded-full pointer-events-none"
+      />
+
+      {/* Red / Warm RGB-Split Glitch Ghost */}
+      <motion.span
+        aria-hidden="true"
+        animate={
+          isGlitching
+            ? { opacity: [0, 0.85, 0.4, 0.75, 0], x: [0, -3, 2, -2, 0], y: [0, 1, -1, 0] }
+            : { opacity: 0, x: 0, y: 0 }
+        }
+        transition={{ duration: 0.19, ease: 'linear' }}
+        className="absolute inset-0 text-[#EF4444] pointer-events-none select-none mix-blend-screen"
+      >
+        INDIE SOULS.
+      </motion.span>
+
+      {/* Cyan / Electric RGB-Split Glitch Ghost */}
+      <motion.span
+        aria-hidden="true"
+        animate={
+          isGlitching
+            ? { opacity: [0, 0.75, 0.35, 0.7, 0], x: [0, 3, -2, 2, 0], y: [0, -1, 1, 0] }
+            : { opacity: 0, x: 0, y: 0 }
+        }
+        transition={{ duration: 0.19, ease: 'linear' }}
+        className="absolute inset-0 text-[#38BDF8] pointer-events-none select-none mix-blend-screen"
+      >
+        INDIE SOULS.
+      </motion.span>
+
+      {/* Primary Glowing Orange Headline Text */}
+      <motion.span
+        animate={
+          isGlitching
+            ? { x: [0, -1.5, 1.5, -0.5, 0], y: [0, 0.5, -0.5, 0], skewX: [0, -3, 2, 0] }
+            : { x: 0, y: 0, skewX: 0 }
+        }
+        transition={{ duration: 0.19, ease: 'linear' }}
+        className="relative inline-block text-[#F59E0B] [text-shadow:0_0_24px_rgba(217,119,6,0.55),0_0_56px_rgba(245,158,11,0.28)]"
+      >
+        INDIE SOULS.
+      </motion.span>
+    </span>
+  );
+}
+
+/** Renders a constantly spinning dark SVG vinyl disc (4s linear) with glowing orange edge particles. */
+function AmbientVinylBackdrop() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none relative inline-flex items-center justify-center shrink-0 w-16 h-16 sm:w-20 sm:h-20 xl:w-28 xl:h-28 -my-2 select-none"
+    >
+      {/* Subtle Orange Spark Particles Around Vinyl Rim */}
+      {VINYL_RIM_SPARKS.map((spark, idx) => {
+        const rad = (spark.angle * Math.PI) / 180;
+        const leftPct = (50 + Math.cos(rad) * spark.radiusPct).toFixed(2);
+        const topPct = (50 + Math.sin(rad) * spark.radiusPct).toFixed(2);
+        return (
+          <motion.span
+            key={idx}
+            animate={{
+              opacity: [0.2, 1, 0.3],
+              scale: [0.8, 1.4, 0.85],
+            }}
+            transition={{
+              duration: spark.duration,
+              delay: spark.delay,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F59E0B] shadow-[0_0_8px_#D97706]"
+            style={{
+              width: spark.size,
+              height: spark.size,
+              left: `${leftPct}%`,
+              top: `${topPct}%`,
+            }}
+          />
+        );
+      })}
+
+      {/* Constantly Spinning Dark SVG Vinyl Record */}
+      <motion.svg
+        viewBox="0 0 240 240"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+        className="w-full h-full drop-shadow-[0_0_24px_rgba(217,119,6,0.28)]"
+      >
+        <defs>
+          <radialGradient id="dark-vinyl-surface" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#1f1f23" />
+            <stop offset="55%" stopColor="#0d0d0f" />
+            <stop offset="100%" stopColor="#050506" />
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="120" r="114" fill="url(#dark-vinyl-surface)" stroke="#27272a" strokeWidth="2" />
+        <circle cx="120" cy="120" r="102" fill="none" stroke="#ffffff" strokeOpacity="0.08" strokeWidth="1" />
+        <circle cx="120" cy="120" r="88" fill="none" stroke="#ffffff" strokeOpacity="0.06" strokeWidth="1" />
+        <circle cx="120" cy="120" r="74" fill="none" stroke="#D97706" strokeOpacity="0.22" strokeWidth="1" />
+        <circle cx="120" cy="120" r="60" fill="none" stroke="#ffffff" strokeOpacity="0.06" strokeWidth="1" />
+        {/* Light Reflection Arcs so the 4s spin is clearly visible */}
+        <path d="M 38 70 A 96 96 0 0 1 92 28" fill="none" stroke="#F4EBD9" strokeOpacity="0.24" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M 148 212 A 96 96 0 0 0 202 170" fill="none" stroke="#D97706" strokeOpacity="0.4" strokeWidth="2.5" strokeLinecap="round" />
+        {/* Center Amber Hub */}
+        <circle cx="120" cy="120" r="32" fill="#D97706" fillOpacity="0.92" stroke="#F59E0B" strokeWidth="2" />
+        <circle cx="120" cy="120" r="24" fill="none" stroke="#121212" strokeOpacity="0.45" strokeWidth="1.2" />
+        <circle cx="120" cy="120" r="6" fill="#121212" stroke="#F4EBD9" strokeOpacity="0.7" strokeWidth="1.2" />
+      </motion.svg>
+    </span>
+  );
+}
+
+/** Circular stamp badge with micro-vibration and subtle analog flicker. */
+function ArchiveStampBadge() {
+  return (
+    <motion.div
+      aria-hidden="true"
+      animate={{
+        x: [0, -0.7, 0.8, -0.5, 0.4, 0],
+        y: [0, 0.6, -0.5, 0.4, -0.6, 0],
+        rotate: [-4, -3.2, -4.7, -3.6, -4],
+        opacity: [0.88, 0.96, 0.72, 0.94, 0.8, 0.9],
+      }}
+      transition={{
+        duration: 1.8,
+        repeat: Infinity,
+        ease: 'easeInOut',
+      }}
+      className="pointer-events-none select-none absolute -top-9 -left-2 sm:-top-11 sm:-left-7 w-24 h-24 sm:w-28 sm:h-28 z-30"
+    >
+      <div className="w-full h-full rounded-full bg-[#121212]/90 border border-[#D97706]/45 shadow-[0_0_24px_rgba(217,119,6,0.22)] backdrop-blur-sm flex items-center justify-center">
+        <svg viewBox="0 0 120 120" className="w-full h-full">
+          <defs>
+            <path
+              id="hero-archive-stamp-ring"
+              d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"
+            />
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#D97706" strokeOpacity="0.3" strokeDasharray="2 3" strokeWidth="1" />
+          <text
+            fill="#F4EBD9"
+            fillOpacity="0.88"
+            fontSize="8.2"
+            fontWeight="700"
+            letterSpacing="2.2"
+            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+          >
+            <textPath href="#hero-archive-stamp-ring" startOffset="0%">
+              SALAH SKENA ARCHIVE • EST. 2026 •
+            </textPath>
+          </text>
+          <circle cx="60" cy="60" r="22" fill="none" stroke="#D97706" strokeOpacity="0.5" strokeWidth="1" />
+          <text
+            x="60"
+            y="63"
+            textAnchor="middle"
+            fill="#D97706"
+            fontSize="10"
+            fontWeight="900"
+            letterSpacing="1.5"
+            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+          >
+            SS//26
+          </text>
+        </svg>
+      </div>
+    </motion.div>
+  );
+}
+
 interface HeroKalcerProps {
   products?: ProductWithRelations[];
 }
@@ -223,6 +514,9 @@ export default function HeroKalcer({ products = [] }: HeroKalcerProps) {
         className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] pointer-events-none"
       />
 
+      {/* Muted Orange Lightning Streaks & Subtle Film Grain */}
+      <HeroBackgroundLayers />
+
       {/* Catalog Numbering Watermark */}
       <div className="absolute top-8 left-8 hidden lg:flex flex-col gap-1 text-[10px] font-mono tracking-widest text-[#F4EBD9]/30 select-none">
         <span>ARCHIVE REF // VC-77-94</span>
@@ -239,89 +533,81 @@ export default function HeroKalcer({ products = [] }: HeroKalcerProps) {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center w-full">
         {/* Left Column: Editorial Headline & Actions */}
-        <motion.div style={{ y: yText }} className="lg:col-span-7 space-y-8">
-          {/* Tag Pill */}
+        <motion.div style={{ y: yText }} className="lg:col-span-7">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 border border-[#D97706]/40 bg-[#D97706]/10 text-[#D97706] text-xs font-mono uppercase tracking-[0.25em]"
+            variants={HERO_STAGGER_CONTAINER}
+            initial="hidden"
+            animate="visible"
+            className="space-y-8"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Curated Band Merch & First-Press Vinyl</span>
-          </motion.div>
-
-          {/* Main Title */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="space-y-2"
-          >
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-[#F4EBD9] leading-[1.08] tracking-tight">
-              RAW MERCH FOR <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#F4EBD9]">
-                ANALOG SOULS.
-              </span>
-            </h1>
-            <p className="text-sm font-mono tracking-widest text-[#D97706] uppercase pt-1">
-              EST. 1994 // HEAVYWEIGHT 240 GSM // RAW SCREENPRINTS
-            </p>
-          </motion.div>
-
-          {/* Subheading */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="text-base sm:text-lg text-[#F4EBD9]/75 max-w-xl leading-relaxed font-sans"
-          >
-            A temple for true audio devotees and underground disciples. Featuring museum-grade vintage washed band tees, single-stitch cuts, and pristine analog vinyl pressings from the legends that tore the speakers apart.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="flex flex-wrap items-center gap-4 pt-2"
-          >
-            <Link
-              href="/shop"
-              className="group relative inline-flex items-center justify-center gap-3 bg-[#D97706] hover:bg-[#F4EBD9] text-[#121212] font-black text-xs sm:text-sm uppercase tracking-[0.2em] px-8 py-4 transition-all duration-300 shadow-[0_0_30px_rgba(217,119,6,0.25)] hover:shadow-[0_0_40px_rgba(244,235,217,0.35)]"
+            {/* Tag Pill */}
+            <motion.div
+              variants={HERO_FADE_UP}
+              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 border border-[#D97706]/40 bg-[#D97706]/10 text-[#D97706] text-xs font-mono uppercase tracking-[0.25em]"
             >
-              <span>Dig The Crate</span>
-              <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-            </Link>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>CURATED BAND MERCH &amp; INDIE ACCESSORIES</span>
+            </motion.div>
 
-            <Link
-              href="/shop?origin=IMPORT"
-              className="inline-flex items-center justify-center gap-2.5 border border-[#F4EBD9]/30 hover:border-[#D97706] text-[#F4EBD9] hover:text-[#D97706] font-bold text-xs sm:text-sm uppercase tracking-[0.2em] px-7 py-4 transition-all duration-300 bg-zinc-900/40 backdrop-blur-sm"
+            {/* Main Title */}
+            <motion.div variants={HERO_FADE_UP} className="space-y-2">
+              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-[#F4EBD9] leading-[1.08] tracking-tight">
+                RAW MERCH FOR <br />
+                <span className="inline-flex items-center gap-3.5 sm:gap-5 align-middle">
+                  <GlitchIndieTitle />
+                  <AmbientVinylBackdrop />
+                </span>
+              </h1>
+              <p className="text-sm font-mono tracking-widest text-[#D97706] uppercase pt-1">
+                EST. 2026 // 100% ORIGINAL MERCH // RAW SCREENPRINTS
+              </p>
+            </motion.div>
+
+            {/* Subheading */}
+            <motion.p
+              variants={HERO_FADE_UP}
+              className="text-base sm:text-lg text-[#F4EBD9]/75 max-w-xl leading-relaxed font-sans"
             >
-              <Flame className="w-4 h-4 text-[#D97706]" />
-              <span>Import Archives</span>
-            </Link>
-          </motion.div>
+              A temple for true audio devotees and underground disciples. Featuring museum-grade vintage washed band tees, single-stitch cuts, and pristine analog vinyl pressings from the legends that tore the speakers apart.
+            </motion.p>
 
-          {/* Specs / Credibility Bar */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="pt-6 border-t border-[#F4EBD9]/10 grid grid-cols-3 gap-4 max-w-lg"
-          >
-            <div>
-              <div className="text-xl sm:text-2xl font-black text-[#F4EBD9] font-mono">240 GSM</div>
-              <div className="text-[11px] text-[#F4EBD9]/50 uppercase tracking-wider font-mono">Heavy Cotton</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-black text-[#D97706] font-mono">33⅓ RPM</div>
-              <div className="text-[11px] text-[#F4EBD9]/50 uppercase tracking-wider font-mono">Analog Wax</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-black text-[#F4EBD9] font-mono">100% RAW</div>
-              <div className="text-[11px] text-[#F4EBD9]/50 uppercase tracking-wider font-mono">Authentic Merch</div>
-            </div>
+            {/* CTA Buttons */}
+            <motion.div variants={HERO_FADE_UP} className="flex flex-wrap items-center gap-4 pt-2">
+              <Link
+                href="/shop"
+                className="group relative inline-flex items-center justify-center gap-3 bg-[#D97706] hover:bg-[#F4EBD9] text-[#121212] font-black text-xs sm:text-sm uppercase tracking-[0.2em] px-8 py-4 transition-all duration-300 shadow-[0_0_30px_rgba(217,119,6,0.25)] hover:shadow-[0_0_40px_rgba(244,235,217,0.35)]"
+              >
+                <span>Dig The Crate</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+              </Link>
+
+              <Link
+                href="/shop?origin=IMPORT"
+                className="inline-flex items-center justify-center gap-2.5 border border-[#F4EBD9]/30 hover:border-[#D97706] text-[#F4EBD9] hover:text-[#D97706] font-bold text-xs sm:text-sm uppercase tracking-[0.2em] px-7 py-4 transition-all duration-300 bg-zinc-900/40 backdrop-blur-sm"
+              >
+                <Flame className="w-4 h-4 text-[#D97706]" />
+                <span>Import Archives</span>
+              </Link>
+            </motion.div>
+
+            {/* Specs / Credibility Bar */}
+            <motion.div
+              variants={HERO_FADE_UP}
+              className="pt-6 border-t border-[#F4EBD9]/10 grid grid-cols-3 gap-4 max-w-lg"
+            >
+              <div>
+                <div className="text-xl sm:text-2xl font-black text-[#F4EBD9] font-mono">240 GSM</div>
+                <div className="text-[11px] text-[#F4EBD9]/50 uppercase tracking-wider font-mono">HEAVY COTTON</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-black text-[#D97706] font-mono">WASHED</div>
+                <div className="text-[11px] text-[#F4EBD9]/50 uppercase tracking-wider font-mono">VINTAGE FINISH</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-black text-[#F4EBD9] font-mono">100% RAW</div>
+                <div className="text-[11px] text-[#F4EBD9]/50 uppercase tracking-wider font-mono">AUTHENTIC MERCH</div>
+              </div>
+            </motion.div>
           </motion.div>
         </motion.div>
 
@@ -330,16 +616,20 @@ export default function HeroKalcer({ products = [] }: HeroKalcerProps) {
           style={{ y: yDisc }}
           className="lg:col-span-5 relative flex flex-col items-center justify-center w-full"
         >
-          {/* Main Vault Crate Console Frame */}
-          <div
-            onPointerEnter={(e) => {
-              if (e.pointerType === 'mouse') setIsHovered(true);
-            }}
-            onPointerLeave={(e) => {
-              if (e.pointerType === 'mouse') setIsHovered(false);
-            }}
-            className="relative w-full max-w-[460px] bg-gradient-to-b from-[#141414]/95 via-[#0e0e0e]/95 to-[#070707] border border-[#D97706]/35 rounded-2xl p-4 sm:p-5 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(217,119,6,0.12)] group"
-          >
+          <div className="relative w-full max-w-[460px]">
+            {/* Circular Stamp Badge with Micro-Jitter & Subtle Flicker */}
+            <ArchiveStampBadge />
+
+            {/* Main Vault Crate Console Frame */}
+            <div
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setIsHovered(true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse') setIsHovered(false);
+              }}
+              className="relative z-10 w-full bg-gradient-to-b from-[#141414]/95 via-[#0e0e0e]/95 to-[#070707] border border-[#D97706]/35 rounded-2xl p-4 sm:p-5 backdrop-blur-2xl shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_35px_rgba(217,119,6,0.12)] group"
+            >
             {/* Top Subtle Amber Ambient Bloom inside the card */}
             <div className="absolute top-0 right-1/4 w-48 h-32 bg-[#D97706]/10 rounded-full blur-[60px] pointer-events-none" />
 
@@ -591,6 +881,7 @@ export default function HeroKalcer({ products = [] }: HeroKalcerProps) {
                   <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                 </Link>
               </div>
+            </div>
             </div>
           </div>
         </motion.div>

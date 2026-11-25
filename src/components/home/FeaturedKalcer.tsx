@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Disc3, ArrowUpRight, Flame, ShieldCheck, Tag, ArrowRight } from 'lucide-react';
+import ScrollTaperSection from '@/components/home/ScrollTaperSection';
+import BorderBeamLinkCard from '@/components/ui/BorderBeamCard';
 
 interface ProductItem {
   id: string;
@@ -82,7 +84,10 @@ export default function FeaturedKalcer({ products }: FeaturedKalcerProps) {
   const isCuratedFallback = !products || products.length === 0;
 
   return (
-    <section className="relative px-4 sm:px-6 lg:px-8 py-20 lg:py-28 max-w-7xl mx-auto w-full border-t border-[#F4EBD9]/10">
+    <ScrollTaperSection
+      containerClassName="bg-[#0e0e0e] border border-[#F4EBD9]/10 p-6 sm:p-10 lg:p-14 shadow-2xl"
+      offset={['end end', 'end 0.15']}
+    >
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div>
@@ -128,11 +133,9 @@ export default function FeaturedKalcer({ products }: FeaturedKalcerProps) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.5, delay: index * 0.08 }}
+              className="group relative h-full"
             >
-              <Link
-                href={`/shop/${item.slug}`}
-                className="group flex flex-col h-full bg-[#141414] border border-[#F4EBD9]/15 hover:border-[#D97706] transition-all duration-500 overflow-hidden shadow-lg hover:shadow-[0_0_30px_rgba(217,119,6,0.18)]"
-              >
+              <BorderBeamLinkCard href={`/shop/${item.slug}`}>
                 {/* Image Frame */}
                 <div className="relative aspect-square w-full bg-zinc-950 overflow-hidden">
                   <Image
@@ -198,11 +201,11 @@ export default function FeaturedKalcer({ products }: FeaturedKalcerProps) {
                     </span>
                   </div>
                 </div>
-              </Link>
+              </BorderBeamLinkCard>
             </motion.div>
           );
         })}
       </div>
-    </section>
+    </ScrollTaperSection>
   );
 }
